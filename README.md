@@ -8,6 +8,8 @@ Run `node --test test/*.test.mjs` with Node.js 24. To play locally, run `python3
 
 `app/` is the complete, build-free site. `rules.mjs` owns game legality, `match.mjs` owns match state, and the computer searches the same rules in a browser worker. `app.mjs` connects the interface and browser storage to the match. Tests and maintainer notes stay outside the published directory.
 
+See [Artwork](docs/artwork.md) for the reasoning and historical references behind the pieces and throne.
+
 ## Hosting and installation
 
 1. Create an empty GitHub repository named `bel-chess`, add its URL as `origin`, and push `main`.
