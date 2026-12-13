@@ -153,6 +153,7 @@ $('new').addEventListener('click',()=>$('new-dialog').showModal());
 $('new-form').elements.mode.addEventListener('change',event=>{$('side-choice').hidden=event.target.value!=='cpu';});
 $('new-form').addEventListener('submit',event=>{if(event.submitter?.value!=='start')return;event.preventDefault();const form=event.currentTarget,minutes=Number(form.elements.minutes.value);if(!Number.isInteger(minutes)||minutes<0||minutes>780)return;if(match.history.some(x=>x.type==='action')&&!confirm(t('confirmReplace')))return;stopWorker();match=newMatch({mode:form.elements.mode.value,humanSide:form.elements.humanSide.value,minutes},Date.now());saveGame();selected=null;last=null;notice='';workerFailed=false;$('new-dialog').close();render();});
 $('rules').addEventListener('click',()=>$('rules-dialog').showModal());
+$('settings').addEventListener('click',()=>$('settings-dialog').showModal());
 $('flip').addEventListener('click',()=>{flipped=!flipped;prefs.flipped=flipped;save();render();});
 $('language').addEventListener('change',event=>{prefs.lang=event.target.value;save();render();});
 $('theme').addEventListener('change',event=>{prefs.theme=event.target.value;save();render();});

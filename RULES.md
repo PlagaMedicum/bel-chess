@@ -47,7 +47,7 @@ search. Otherwise leave both alone.
   `LVMGAKVML`, rank 8 nine `r`. White moves first. 36 pieces; White has 22
   opening moves (18 ratnik steps/doubles, 4 knight leaps).
 - Piece names: `A` Князь (Prince), `K` Княжыч (Heir), `G` Гетман (Hetman),
-  `L` Ладдзя / Вежа (Tower), `M` Гармата (Cannon), `V` Вершнік (Horseman),
+  `L` Ладдзя / Вежа (Ship / Tower), `M` Гармата (Cannon), `V` Вершнік (Horseman),
   `r` Ратнік (Foot Soldier). Standard chess names below describe move shapes only.
 - `A`: one step, eight directions. `K`: one or two queen-direction steps,
   intermediate square empty. `G`: queen rays. `L`: orthogonal rays.
