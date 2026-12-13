@@ -6,6 +6,12 @@ Support the project: [Ko-fi](https://ko-fi.com/buljion) · [Liberapay](https://l
 
 An unofficial, AI-assisted implementation of [Belarusian chess](https://be.wikipedia.org/wiki/Беларускія_шахматы). Game mechanics are implemented independently; publisher artwork, text and code are not included.
 
+## Screenshots
+
+![Belarusian interface in light mode](docs/screenshots/light.png)
+
+![Belarusian interface in dark mode](docs/screenshots/dark.png)
+
 ## Local development
 
 Run `node --test test/*.test.mjs` with Node.js 24. To play locally, run `python3 -m http.server 8765 --bind 127.0.0.1 --directory app` and open <http://127.0.0.1:8765/>. Neither tool is required to play the hosted game.
