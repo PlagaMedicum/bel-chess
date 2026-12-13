@@ -2,7 +2,7 @@
 
 **[Play online / Гуляць анлайн](https://plagamedicum.github.io/bel-chess/)**
 
-[![Donate using Liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/buljion)
+[![Donate using Liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/buljion) [![Donate using Ko-fi](https://img.shields.io/badge/Ko--fi-Donate-FF6433?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/buljion)
 
 An unofficial, AI-assisted implementation of [Belarusian chess](https://be.wikipedia.org/wiki/Беларускія_шахматы). Game mechanics are implemented independently; publisher artwork, text and code are not included.
 
