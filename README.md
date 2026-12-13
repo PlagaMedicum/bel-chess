@@ -2,15 +2,15 @@
 
 **[Play online / Гуляць анлайн](https://plagamedicum.github.io/bel-chess/)**
 
-[![Donate using Liberapay](https://liberapay.com/assets/widgets/donate.svg)](https://liberapay.com/buljion) [![Donate using Ko-fi](https://img.shields.io/badge/Ko--fi-Donate-FF6433?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/buljion)
+**Donate:** [![Donate using Liberapay](https://img.shields.io/badge/Liberapay-F6C915?style=for-the-badge&logo=liberapay&logoColor=black)](https://liberapay.com/buljion) [![Donate using Ko-fi](https://img.shields.io/badge/Ko--fi-FF6433?style=for-the-badge&logo=ko-fi&logoColor=black)](https://ko-fi.com/buljion)
 
 An unofficial, AI-assisted implementation of [Belarusian chess](https://be.wikipedia.org/wiki/Беларускія_шахматы). Game mechanics are implemented independently; publisher artwork, text and code are not included.
 
 ## Screenshots
 
-![Belarusian interface in light mode](docs/screenshots/light.png)
-
-![Belarusian interface in dark mode](docs/screenshots/dark.png)
+| Dark theme | Light theme |
+| :---: | :---: |
+| <img src="docs/screenshots/dark.png" width="360" alt="Belarusian interface in dark mode"> | <img src="docs/screenshots/light.png" width="360" alt="Belarusian interface in light mode"> |
 
 ## Local development
 
