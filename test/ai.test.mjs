@@ -1,0 +1,40 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { chooseAction } from '../docs/ai.mjs';
+import { initialPosition, legalActions, positionKey, advance, status } from '../docs/rules.mjs';
+const at=(f,r)=>(r-1)*9+f.charCodeAt(0)-97;
+test('exhausted search returns a legal move without changing state',()=>{
+ const p=initialPosition(), counts={[positionKey(p)]:1}, before=JSON.stringify([p,counts]);
+ const a=chooseAction(p,counts,{maxDepth:4,budgetMs:0,now:()=>0});
+ assert.ok(legalActions(p).some(x=>JSON.stringify(x)===JSON.stringify(a)));
+ assert.equal(JSON.stringify([p,counts]),before);
+});
+test('computer finds the forced defense to Rokaš',()=>{
+ const board=Array(81).fill(null);
+ for(const [side,kind,f,r] of [['w','A','e',5],['w','L','d',6],['w','K','i',1],['b','A','a',9],['b','L','e',8]]) board[at(f,r)]={side,kind};
+ const p={board,turn:'w',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:0};
+ const a=chooseAction(p,{[positionKey(p)]:1},{maxDepth:1,budgetMs:1000,now:()=>0});
+ assert.ok(a); assert.ok(advance(p,a,{}));
+});
+test('computer challenges a throne rather than allowing immediate defeat for material',()=>{
+ const board=Array(81).fill(null);
+ for(const [side,kind,f,r] of [['w','A','a',1],['w','L','i',1],['b','A','e',5],['b','r','i',2]]) board[at(f,r)]={side,kind};
+ const p={board,turn:'w',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:0};
+ const a=chooseAction(p,{[positionKey(p)]:1},{maxDepth:1,budgetMs:1000,now:()=>0});
+ const result=advance(p,a,{});
+ assert.equal(result.result,null);
+ assert.equal(status(result.position).rokash,true);
+});
+test('no legal moves returns null',()=>{
+ const board=Array(81).fill(null);
+ for(const [side,kind,f,r] of [['b','A','a',9],['w','A','c',7],['w','G','b',8]]) board[at(f,r)]={side,kind};
+ const p={board,turn:'b',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:0};
+ assert.equal(chooseAction(p,{}, {maxDepth:4,budgetMs:1000,now:()=>0}),null);
+});
+test('computer prefers a forced throne win to capturing material',()=>{
+ const board=Array(81).fill(null);
+ for(const [side,kind,f,r] of [['w','A','e',4],['w','L','i',1],['b','A','a',9],['b','r','i',8]]) board[at(f,r)]={side,kind};
+ const p={board,turn:'w',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:0};
+ const action=chooseAction(p,{[positionKey(p)]:1},{maxDepth:2,budgetMs:1000,now:()=>0});
+ assert.deepEqual(action,{type:'move',from:at('e',4),to:at('e',5)});
+});
