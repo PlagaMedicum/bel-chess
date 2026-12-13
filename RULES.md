@@ -20,8 +20,8 @@ everything below is `app/rules.mjs`.
   reproduced. Game mechanics themselves are not copyrightable expression.
 
 The app supplies deterministic adjudication where the book is silent or ambiguous.
-Those choices are app conventions, not publisher rulings; they are summarised in
-the in-app “App interpretations / Тлумачэнні ў праграме” section.
+Those choices are app conventions, not publisher rulings. The in-app guide
+explains each decision alongside the rule it affects.
 
 ## Implementation cross-check
 

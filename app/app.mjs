@@ -68,10 +68,22 @@ function translate(){
  document.title = `${t('title')} — ${subtitle.textContent}`;
  board.setAttribute('aria-label',`${t('palace')} · ${t('throne')}`);
  const content=$('rule-text');content.replaceChildren();
- const legend=document.createElement('div');legend.className='rule-pieces';
- for(const kind of ['A','K','G','L','M','V','r']){const item=document.createElement('span');item.append(icon(kind),document.createTextNode(`${pieceCode(kind)} ${t('piece')[kind]}`));legend.append(item);}
- content.append(legend);
- for(const [heading,body] of t('sections')){const h=document.createElement('h3'),p=document.createElement('p');h.textContent=heading;p.textContent=body;content.append(h,p);}
+ for(const [heading,...blocks] of t('sections')){
+   const h=document.createElement('h3');h.textContent=heading;content.append(h);
+   for(const block of blocks){
+     if(typeof block==='string'){
+       const p=document.createElement('p');p.textContent=block;content.append(p);
+     }else{
+       const guide=document.createElement('dl');guide.className='rule-pieces';
+       for(const kind of block){
+         const name=document.createElement('dt'),move=document.createElement('dd');
+         name.append(icon(kind),document.createTextNode(`${t('piece')[kind]} (${pieceCode(kind)})`));
+         move.textContent=t('moves')[kind];guide.append(name,move);
+       }
+       content.append(guide);
+     }
+   }
+ }
 }
 function icon(kind){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');use.setAttribute('href',`./pieces.svg#${kind}`);svg.append(use);return svg;}
 function notation(item){

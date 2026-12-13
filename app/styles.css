@@ -84,11 +84,13 @@ dialog label[hidden] { display: none; }
 .settings .setting-check { display: flex; min-height: 2rem; }
 .settings-actions { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; }
 .rule-sources { margin: 0 0 1rem; }
-.rule-pieces { display: flex; flex-wrap: wrap; gap: .35rem .7rem; }
-.rule-pieces span { display: inline-flex; align-items: center; gap: .25rem; }
-.rule-pieces svg { width: 1.65rem; height: 1.65rem; fill: var(--fg); stroke: var(--panel); stroke-width: 2; }
-#rule-text h3 { margin-bottom: .2rem; }
-#rule-text p { margin-top: .2rem; }
+#rules-dialog { width: min(40rem, calc(100vw - 2rem)); }
+#rule-text h3 { margin: 1.35rem 0 .4rem; }
+#rule-text p { margin: 0 0 .65rem; }
+.rule-pieces { margin: .85rem 0; }
+.rule-pieces dt { display: flex; align-items: center; gap: .35rem; font-weight: 650; }
+.rule-pieces dd { margin: 0 0 .6rem 2rem; }
+.rule-pieces svg { flex: none; width: 1.65rem; height: 1.65rem; fill: var(--fg); stroke: var(--panel); stroke-width: 2; }
 a { color: inherit; text-underline-offset: .15em; }
 @media (min-width: 56rem) {
   header { text-align: center; }
