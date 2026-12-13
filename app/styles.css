@@ -21,6 +21,7 @@ header h1 { margin: 0; font: 700 clamp(1.38rem, 3.3vw, 2.25rem)/1.15 Georgia, se
 #game-subtitle { margin: .25rem 0 0; font-size: .85rem; font-weight: 500; color: var(--muted); }
 main { display: grid; gap: .75rem; padding-top: 0; }
 main[hidden] { display: none; }
+.site-footer { padding: .25rem 1rem 1rem; text-align: center; font-size: .8rem; color: var(--muted); }
 .toolbar, .controls { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .toolbar { margin-top: .85rem; }
 .language-switch svg { display: block; width: 1.2em; height: 1.45em; fill: none; stroke: currentColor; stroke-width: 1.6; }
