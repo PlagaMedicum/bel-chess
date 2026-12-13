@@ -10,7 +10,11 @@ Run `node --test test/*.test.mjs` with Node.js 24. To play locally, run `python3
 
 ## Hosting and installation
 
-For the `bel-chess` repository, set **Settings → Pages → Source** to **GitHub Actions**. The Pages workflow publishes `app/` as-is from `main`; the same directory works on any HTTPS static host. Use the browser's install or add-to-home-screen command where available. Once the offline cache has installed, the app works without a connection; an online reload makes the page controlled on its first visit.
+1. Create an empty GitHub repository named `bel-chess`, add its URL as `origin`, and push `main`.
+2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
+3. In **Actions → Deploy static site to Pages**, run the workflow on `main`. Later pushes to `main` run it automatically. Open the URL shown by the successful `github-pages` deployment.
+
+The workflow runs the tests before uploading only `app/`, without a build. The same directory works on any HTTPS static host. Use the browser's install or add-to-home-screen command where available. Once the offline cache has installed, the app works without a connection; an online reload makes the page controlled on its first visit.
 
 The app has no analytics, accounts, cookies, external scripts or fonts. Preferences and the current game are stored in this browser under `bel-chess:prefs:v1` and `bel-chess:game:v1`; clearing site data removes them. Timed games continue counting elapsed time across reloads. Undo and redo restore recorded clock values; against the computer they normally take back or replay both players’ actions. A hosting provider such as GitHub Pages may log visitors' IP addresses.
 
