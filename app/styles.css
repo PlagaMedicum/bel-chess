@@ -1,6 +1,8 @@
 :root {
   color-scheme: light;
   --throne: #aa5750; --inlay: #ffe2af;
+  --palace-light: light-dark(#d2dfbd,#adbf9e); --palace-dark: light-dark(#5d8778,#527a6e);
+  --palace-edge: #263d36; --palace-rim: #e2efd5;
   font: 16px/1.45 system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) { html:not([data-theme=light]) { color-scheme: dark; } }
@@ -40,6 +42,8 @@ button, select, input[type=number] { border: 1px solid var(--border); border-rad
 .square { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; border: 0; border-radius: 0; padding: 0; }
 .square.light { background: var(--light); }
 .square.dark { background: var(--dark); }
+.palace.light { background: var(--palace-light); }
+.palace.dark { background: var(--palace-dark); }
 .square.throne { background: var(--throne); outline: 1px solid var(--inlay); outline-offset: -4px; }
 .square.throne::before { content: ''; position: absolute; inset: 9%; background: var(--inlay); mask: url('./throne.svg') center/92% no-repeat; }
 .square.throne:is(.white,.black)::before { display: none; }
@@ -52,11 +56,12 @@ button, select, input[type=number] { border: 1px solid var(--border); border-rad
 .square:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; z-index: 4; }
 .square svg { z-index: 1; width: 82%; height: 82%; fill: #242a25; stroke: #f7e6bd; stroke-width: 2.2; }
 .square.white svg { fill: #fff5dc; stroke: #272e28; }
-.palace-border { grid-area: 3/3/8/8; z-index: 2; border: 2px solid var(--line); pointer-events: none; }
+.palace-border { grid-area: 3/3/8/8; z-index: 2; border: 2px solid var(--palace-edge); box-shadow: inset 0 0 0 1px var(--palace-rim); pointer-events: none; }
 .hint { position: absolute; z-index: 3; pointer-events: none; width: 20%; aspect-ratio: 1; border-radius: 50%; background: #17231faa; }
 .hint.capture { width: 83%; background: none; border: 3px solid #17231faa; }
 .legend { display: flex; align-items: center; gap: .38rem; margin: .25rem 0 0 1.3rem; color: var(--muted); font-size: .82rem; }
 .palace-key, .throne-key { width: .85rem; height: .85rem; border: 1px solid var(--line); }
+.palace-key { background: var(--palace-dark); border-color: var(--palace-edge); box-shadow: inset 0 0 0 1px var(--palace-rim); }
 .throne-key { margin-left: .5rem; border-color: var(--throne); background: var(--throne); }
 aside { min-width: 0; align-self: start; border-top: 1px solid var(--border); }
 aside h2 { font-size: 1rem; margin: .65rem 0 .45rem; }

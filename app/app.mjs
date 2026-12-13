@@ -108,11 +108,11 @@ function render(){
  frame.classList.toggle('flipped',flipped);
  for(let i=0;i<81;i++){
    const b=squares[i],p=match.position.board[i],col=flipped?8-i%9:i%9,row=flipped?Math.floor(i/9):8-Math.floor(i/9);
-   const moveMark=i===last?.at(-1)?' last-to':last?.length===2&&i===last[0]?' last-from':'';
-   b.style.gridColumn=col+1;b.style.gridRow=row+1;b.className=`square ${(i%9+Math.floor(i/9))%2?'light':'dark'}${p?' '+(p.side==='w'?'white':'black'):''}${i===THRONE?' throne':''}${i===selected?' selected':''}${moveMark}${i===threatened?' danger':''}`;
+   const palace=isPalace(i), moveMark=i===last?.at(-1)?' last-to':last?.length===2&&i===last[0]?' last-from':'';
+   b.style.gridColumn=col+1;b.style.gridRow=row+1;b.className=`square ${(i%9+Math.floor(i/9))%2?'light':'dark'}${p?' '+(p.side==='w'?'white':'black'):''}${palace?' palace':''}${i===THRONE?' throne':''}${i===selected?' selected':''}${moveMark}${i===threatened?' danger':''}`;
    b.replaceChildren();if(p)b.append(icon(p.kind));
    if(prefs.hints && targets.some(a=>a.to===i)){const mark=document.createElement('span');mark.className='hint'+(p?' capture':'');b.append(mark);}
-   const label=[coord(i),p?`${sideName(p.side)} ${t('piece')[p.kind]}`:t('empty'),isPalace(i)?t('palace'):'',i===THRONE?t('throne'):'',i===selected?t('selected'):'',prefs.hints&&targets.some(a=>a.to===i)?t(p?'capture':'legal'):''].filter(Boolean).join(', ');
+   const label=[coord(i),p?`${sideName(p.side)} ${t('piece')[p.kind]}`:t('empty'),palace?t('palace'):'',i===THRONE?t('throne'):'',i===selected?t('selected'):'',prefs.hints&&targets.some(a=>a.to===i)?t(p?'capture':'legal'):''].filter(Boolean).join(', ');
    b.setAttribute('aria-label',label);b.setAttribute('aria-selected',i===selected?'true':'false');
  }
  updateTabStops();
