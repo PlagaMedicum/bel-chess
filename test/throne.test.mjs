@@ -32,6 +32,16 @@ test('heir needs a prince in the palace to enter the throne',()=>{
  board[at('a',1)]=null; board[at('c',3)]={side:'w',kind:'A'};
  assert.ok(advance(p,action,{}));
 });
+test('an heir can challenge the throne without its prince in the palace',()=>{
+ const board=Array(81).fill(null);
+ for(const [side,kind,file,rank] of [['w','A','e',5],['b','A','a',9],['b','K','g',8]]) board[at(file,rank)]={side,kind};
+ const p={board,turn:'b',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:0};
+ const challenge=advance(p,{type:'move',from:at('g',8),to:at('g',7)},{});
+ assert.equal(challenge.result,null);
+ assert.equal(status(challenge.position).rokash,true);
+ const retreat=advance(challenge.position,{type:'move',from:at('e',5),to:at('d',4)},{});
+ assert.equal(retreat.position.board[at('e',5)],null);
+});
 test('all throne attackers must be removed',()=>{
  const board=Array(81).fill(null);
  for(const [side,kind,square] of [['w','A','e5'],['w','K','i1'],['w','L','d6'],['b','A','a9'],['b','L','e8'],['b','L','i5']]) board[at(square[0],Number(square[1]))]={side,kind};

@@ -1,5 +1,5 @@
 const prefix = 'bel-chess:' + encodeURIComponent(self.registration.scope) + ':';
-const cacheName = prefix + 'v7';
+const cacheName = prefix + 'v8';
 const files = ['index.html','styles.css','app.mjs','i18n.mjs','rules.mjs','match.mjs','ai.mjs','ai-worker.mjs','pieces.svg','throne.svg','icon-192.png','icon-512.png','manifest.webmanifest','LICENSE.txt'];
 const urls = files.map(file => new URL(file, self.registration.scope).href);
 self.addEventListener('install', event => {

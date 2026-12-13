@@ -28,6 +28,11 @@ let flipped=prefs.flipped, selected=null, focus=0, actions=[], worker=null, requ
  notice=recent?.events.includes('throne')?'throneCall':'', timer=null, renderedLang=null;
 const squares=[];
 const board=$('board');
+const frame=$('board-frame');
+for(const [axis,labels] of [['ranks','987654321'],['files','abcdefghi']]){
+ const gutter=frame.querySelector(`.${axis}`);
+ for(const label of labels){const mark=document.createElement('span');mark.textContent=label;gutter.append(mark);}
+}
 for(let i=0;i<81;i++) {
   const button=document.createElement('button'); button.type='button'; button.className='square'; button.setAttribute('role','gridcell'); button.dataset.square=i;
   button.addEventListener('click',()=>activate(i)); button.addEventListener('focus',()=>{focus=i; updateTabStops();});
@@ -89,12 +94,12 @@ function render(){
  $('redo').hidden=!match.future.length || !!match.result;
  $('draw-response').hidden=!match.offer || !!match.result;
  const targets=selected===null?[]:actions.filter(a=>a.from===selected && (a.type==='move'||a.type==='castle'));
+ frame.classList.toggle('flipped',flipped);
  for(let i=0;i<81;i++){
    const b=squares[i],p=match.position.board[i],col=flipped?8-i%9:i%9,row=flipped?Math.floor(i/9):8-Math.floor(i/9);
    b.style.gridColumn=col+1;b.style.gridRow=row+1;b.className=`square ${(i%9+Math.floor(i/9))%2?'light':'dark'}${p?' '+(p.side==='w'?'white':'black'):''}${i===THRONE?' throne':''}${i===selected?' selected':''}${last?.includes(i)?' last':''}${i===threatened?' danger':''}`;
    b.replaceChildren();if(p)b.append(icon(p.kind));
    if(prefs.hints && targets.some(a=>a.to===i)){const mark=document.createElement('span');mark.className='hint'+(p?' capture':'');b.append(mark);}
-   if(row===8||col===0){const label=document.createElement('span');label.className='coord';label.textContent=(row===8?String.fromCharCode(97+i%9):'')+(col===0?Math.floor(i/9)+1:'');b.append(label);}
    const label=[coord(i),p?`${sideName(p.side)} ${t('piece')[p.kind]}`:t('empty'),isPalace(i)?t('palace'):'',i===THRONE?t('throne'):'',i===selected?t('selected'):'',prefs.hints&&targets.some(a=>a.to===i)?t(p?'capture':'legal'):''].filter(Boolean).join(', ');
    b.setAttribute('aria-label',label);b.setAttribute('aria-selected',i===selected?'true':'false');
  }

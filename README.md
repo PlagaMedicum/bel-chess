@@ -1,6 +1,6 @@
 # Open Belarusian Chess / Адкрытыя беларускія шахматы
 
-An unofficial, AI-assisted implementation of [Belarusian chess](https://pras.by/cases/belarusian-chess). Game mechanics are implemented independently; publisher artwork, text and code are not included.
+An unofficial, AI-assisted implementation of [Belarusian chess](https://be.wikipedia.org/wiki/Беларускія_шахматы). Game mechanics are implemented independently; publisher artwork, text and code are not included.
 
 ## Local development
 

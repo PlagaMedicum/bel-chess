@@ -1,1 +1,33 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><symbol id="A" viewBox="0 0 64 64"><path d="M10 55h44l-5-24-9 5-8-20-8 20-9-5z M32 8v14M25 14h14"/></symbol><symbol id="K" viewBox="0 0 64 64"><path d="M12 55h40l-5-23-8 4-7-15-7 15-8-4z M32 9l5 6-5 6-5-6z"/></symbol><symbol id="G" viewBox="0 0 64 64"><path fill-rule="evenodd" d="M14 54h36l-4-10-4-5c7-4 10-10 10-17L32 9 12 22c0 7 3 13 10 17l-4 5z M32 18l7 8-7 8-7-8z"/></symbol><symbol id="L" viewBox="0 0 64 64"><path d="M13 55h38l-4-29h5V13h-9v7h-7v-7h-8v7h-7v-7h-9v13h5z"/></symbol><symbol id="M" viewBox="0 0 64 64"><path d="M15 55h34l-7-18 6-9L32 10 16 28l6 9z M26 26l12-9"/></symbol><symbol id="V" viewBox="0 0 64 64"><path d="M12 55h40l-4-17-10-6 4-15-13-7-13 12 4 9 11-2-9 13z M27 21h2"/></symbol><symbol id="r" viewBox="0 0 64 64"><path d="M16 55h32l-7-20a11 11 0 1 0-18 0z"/></symbol></defs><style>path{fill:currentColor;stroke:#59645b;stroke-width:2.5;stroke-linejoin:round}</style></svg>
+<svg xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Prince: coronet; heir: pennant; hetman: ceremonial bulava. -->
+  <symbol id="A" viewBox="0 0 64 64">
+    <path d="M10 24l12 6 10-13 10 13 12-6-6 24H16z M14 48h36l3 8H11z M32 7l4 4-4 4-4-4z"/>
+    <path fill="none" d="M20 40h24"/>
+  </symbol>
+  <symbol id="K" viewBox="0 0 64 64">
+    <path d="M26 48V10h6v4h20l-8 9 8 9H32v16z M18 48h24l7 8H11z"/>
+    <path fill="none" d="M32 14v18"/>
+  </symbol>
+  <symbol id="G" viewBox="0 0 64 64">
+    <path d="m18 48 18-25 7 5-18 25z M34 14l4-8 8 2 2 4 7 1 4 8-7 7-5-1-5 5-8-4 1-6-4-3z M14 51l6-3 7 5-3 6H14z"/>
+    <path fill="none" d="m39 14 12 9m-6-12-5 14"/>
+  </symbol>
+  <!-- Tower, wheeled cannon, horseman, foot soldier's shield. -->
+  <symbol id="L" viewBox="0 0 64 64">
+    <path d="M12 12h10v8h5v-8h10v8h5v-8h10v15l-6 5v16l6 8H12l6-8V32l-6-5z"/>
+    <path fill="none" d="M18 32h28M18 48h28m-14-12v7"/>
+  </symbol>
+  <symbol id="M" viewBox="0 0 64 64">
+    <path d="m10 30 39-12 8 2v10L16 43l-8-4z M39 38l15 10v5H36z"/>
+    <circle cx="28" cy="44" r="11"/>
+    <path fill="none" d="M24 44h8m-4-4v8m21-30 3 12"/>
+  </symbol>
+  <symbol id="V" viewBox="0 0 64 64">
+    <path d="m19 49 12-16-12 5-8-7 16-14 3-10 7 9 7-4 7 13-1 24 6 7H12z"/>
+    <path fill="none" d="M20 49h30M32 24h2m5-4 5 9v14"/>
+  </symbol>
+  <symbol id="r" viewBox="0 0 64 64">
+    <path d="M16 21l16-6 16 6v13c0 12-8 18-16 23-8-5-16-11-16-23z"/>
+    <path fill="none" d="m24 37 8-9 8 9m-8-9v17"/>
+  </symbol>
+</svg>
