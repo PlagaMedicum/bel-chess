@@ -1,9 +1,12 @@
 const prefix = 'bel-chess:' + encodeURIComponent(self.registration.scope) + ':';
-const cacheName = prefix + 'v16';
+const cacheName = prefix + 'v17';
 const files = ['index.html','styles.css','app.mjs','i18n.mjs','rules.mjs','match.mjs','ai.mjs','ai-worker.mjs','pieces.svg','throne.svg','icon-192.png','icon-512.png','manifest.webmanifest','LICENSE.txt'];
 const urls = files.map(file => new URL(file, self.registration.scope).href);
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(urls.map(url => new Request(url, { cache:'reload' })))));
+  const requests = urls.map(url => new Request(url, {
+    cache: 'reload', mode: 'same-origin', credentials: 'omit', redirect: 'error',
+  }));
+  event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(requests)));
 });
 self.addEventListener('activate', event => {
   event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key.startsWith(prefix) && key !== cacheName).map(key => caches.delete(key)))));
