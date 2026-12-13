@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance } from '../docs/rules.mjs';
+import { advance } from '../app/rules.mjs';
 const at=(f,r)=>(r-1)*9+f.charCodeAt(0)-97;
 function position(queenFile) {
  const board=Array(81).fill(null);

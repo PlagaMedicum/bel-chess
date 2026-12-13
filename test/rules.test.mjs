@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   initialPosition, legalActions, positionKey, advance, status, successors,
   THRONE, isPalace,
-} from '../docs/rules.mjs';
+} from '../app/rules.mjs';
 
 // ---- helpers -------------------------------------------------------------
 function emptyBoard() {

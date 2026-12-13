@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { chooseAction } from '../docs/ai.mjs';
-import { initialPosition, legalActions, positionKey, advance, status } from '../docs/rules.mjs';
+import { chooseAction } from '../app/ai.mjs';
+import { initialPosition, legalActions, positionKey, advance, status } from '../app/rules.mjs';
 const at=(f,r)=>(r-1)*9+f.charCodeAt(0)-97;
 test('exhausted search returns a legal move without changing state',()=>{
  const p=initialPosition(), counts={[positionKey(p)]:1}, before=JSON.stringify([p,counts]);

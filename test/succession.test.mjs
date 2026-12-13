@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, legalActions, positionKey } from '../docs/rules.mjs';
+import { advance, legalActions, positionKey } from '../app/rules.mjs';
 const at = (f,r) => (r-1)*9+f.charCodeAt(0)-97;
 test('captured prince requires coronation outside the palace', () => {
   const board = Array(81).fill(null);

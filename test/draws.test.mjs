@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, positionKey } from '../docs/rules.mjs';
+import { advance, positionKey } from '../app/rules.mjs';
 const at=(f,r)=>(r-1)*9+f.charCodeAt(0)-97;
 function position(plies=0) { const board=Array(81).fill(null); board[at('a',1)]={side:'w',kind:'A'}; board[at('i',9)]={side:'b',kind:'A'}; board[at('b',2)]={side:'w',kind:'r'}; return {board,turn:'w',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:plies}; }
 const action={type:'move',from:at('b',2),to:at('b',3)};

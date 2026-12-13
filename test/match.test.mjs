@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newMatch, dispatch, score, timeLeft } from '../docs/match.mjs';
-import { positionKey } from '../docs/rules.mjs';
+import { newMatch, dispatch, score, timeLeft } from '../app/match.mjs';
+import { positionKey } from '../app/rules.mjs';
 const at=(f,r)=>(r-1)*9+f.charCodeAt(0)-97;
 const move=(side,from,to)=>({type:'action',side,action:{type:'move',from:at(from[0],Number(from[1])),to:at(to[0],Number(to[1]))}});
 test('untimed turns, invalid actions, and terminal resignation',()=>{

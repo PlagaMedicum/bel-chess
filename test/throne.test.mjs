@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { advance, initialPosition, positionKey, status } from '../docs/rules.mjs';
+import { advance, initialPosition, positionKey, status } from '../app/rules.mjs';
 const at = (file, rank) => (rank-1)*9 + file.charCodeAt(0)-97;
 test('Rokaš must be answered and a renewed hold wins after a reply', () => {
   const board = Array(81).fill(null);

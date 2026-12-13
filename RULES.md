@@ -1,8 +1,8 @@
 # Rules sources and adjudications
 
-This file is for maintainers. The player-facing rulebook lives in `docs/i18n.mjs`
+This file is for maintainers. The player-facing rulebook lives in `app/i18n.mjs`
 and is rendered by the in-app `Rules / Правілы` dialog. The engine that implements
-everything below is `docs/rules.mjs`.
+everything below is `app/rules.mjs`.
 
 ## Sources
 
@@ -125,7 +125,7 @@ successive capture-free plies.
   draws (reversed for Black).
 
 Session-owned results (`agreement`, `resign`, `timeout`) are decided by
-`docs/match.mjs`, not by the rules engine.
+`app/match.mjs`, not by the rules engine.
 
 ## Notation key (history)
 

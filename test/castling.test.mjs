@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { legalActions, advance } from '../docs/rules.mjs';
+import { legalActions, advance } from '../app/rules.mjs';
 const at=(f,r)=>(r-1)*9+f.charCodeAt(0)-97;
 test('both castling distances in both directions and permanent loss of rights',()=>{
  const board=Array(81).fill(null);
