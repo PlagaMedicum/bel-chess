@@ -11,7 +11,7 @@ const t = key => text[prefs.lang][key];
 const sideName = side => t(side === 'w' ? 'white' : 'black');
 const coord = index => String.fromCharCode(97+index%9)+(Math.floor(index/9)+1);
 const pieceCode = kind => prefs.lang === 'be' ? ({A:'А',K:'К',G:'Г',L:'Л',M:'М',V:'В',r:'р'})[kind] : kind;
-let match = newMatch({mode:'local',humanSide:'w',minutes:0},Date.now());
+let match = null;
 try {
  const saved=JSON.parse(localStorage.getItem('bel-chess:game:v1'));
  if(saved && ['local','cpu'].includes(saved.mode) && ['w','b'].includes(saved.humanSide) && Number.isInteger(saved.minutes) && saved.minutes>=0 && saved.minutes<=780 &&
@@ -20,14 +20,18 @@ try {
    Array.isArray(saved.history) && saved.history.every(h=>h && (h.type==='result' || (h.type==='action' && h.piece && h.action && Array.isArray(h.events)))) &&
    saved.occurrences && saved.remaining && Number.isFinite(saved.remaining.w) && Number.isFinite(saved.remaining.b) && Number.isFinite(saved.turnStarted)) match=saved;
 } catch {}
-if(!Array.isArray(match.past))match.past=[];
-if(!Array.isArray(match.future))match.future=[];
-const recent=match.history.findLast(h=>h.type==='action');
+if(match){
+ if(!Array.isArray(match.past))match.past=[];
+ if(!Array.isArray(match.future))match.future=[];
+}
+const recent=match?.history.findLast(h=>h.type==='action');
 let flipped=prefs.flipped, selected=null, focus=0, actions=[], worker=null, request=0, working=false, workerFailed=false,
  last=recent?(recent.action.from===undefined?[recent.action.at]:[recent.action.from,recent.action.to]):null,
  notice=recent?.events.includes('throne')?'throneCall':'', timer=null, renderedLang=null;
 const squares=[];
 const board=$('board');
+const game=board.closest('main');
+const newDialog=$('new-dialog');
 const frame=$('board-frame');
 for(const [axis,labels] of [['ranks','987654321'],['files','abcdefghi']]){
  const gutter=frame.querySelector(`.${axis}`);
@@ -88,7 +92,10 @@ function resultText(result){
  return `${t(names[result.reason])} · ${result.winner ? sideName(result.winner)+' '+t('wins') : t('draw')} · ${points}`;
 }
 function render(){
- translate(); actions=match.result?[]:legalActions(match.position);
+ translate();
+ game.hidden=!match;
+ if(!match)return;
+ actions=match.result?[]:legalActions(match.position);
  const state=status(match.position), threatened=state.check?match.position.board.findIndex(p=>p?.side===match.position.turn&&p.kind==='A'):state.rokash?THRONE:-1;
  $('turn').textContent=match.result?resultText(match.result):`${t('turn')}: ${sideName(match.position.turn)}`;
  const flags=[];if(state.check)flags.push(t('check'));if(state.rokash)flags.push(t('rokash'));if(state.crownRequired)flags.push(t('coronation'));
@@ -154,9 +161,10 @@ function startComputer(){
    worker.postMessage({id,position:match.position,occurrences:match.occurrences});$('status').textContent=t('thinking');
  } catch {working=false;workerFailed=true;stopWorker();$('status').textContent=t('workerError');$('retry').hidden=false;}
 }
-$('new').addEventListener('click',()=>$('new-dialog').showModal());
+$('new').addEventListener('click',()=>newDialog.showModal());
+newDialog.addEventListener('close',()=>{if(!match)$('new').focus();});
 $('new-form').elements.mode.addEventListener('change',event=>{$('side-choice').hidden=event.target.value!=='cpu';});
-$('new-form').addEventListener('submit',event=>{if(event.submitter?.value!=='start')return;event.preventDefault();const form=event.currentTarget,minutes=Number(form.elements.minutes.value);if(!Number.isInteger(minutes)||minutes<0||minutes>780)return;if(match.history.some(x=>x.type==='action')&&!confirm(t('confirmReplace')))return;stopWorker();match=newMatch({mode:form.elements.mode.value,humanSide:form.elements.humanSide.value,minutes},Date.now());saveGame();selected=null;last=null;notice='';workerFailed=false;$('new-dialog').close();render();});
+$('new-form').addEventListener('submit',event=>{if(event.submitter?.value!=='start')return;event.preventDefault();const form=event.currentTarget,minutes=Number(form.elements.minutes.value);if(!Number.isInteger(minutes)||minutes<0||minutes>780)return;if(match?.history.some(x=>x.type==='action')&&!confirm(t('confirmReplace')))return;stopWorker();match=newMatch({mode:form.elements.mode.value,humanSide:form.elements.humanSide.value,minutes},Date.now());saveGame();selected=null;last=null;notice='';workerFailed=false;newDialog.close();render();});
 $('rules').addEventListener('click',()=>$('rules-dialog').showModal());
 $('settings').addEventListener('click',()=>$('settings-dialog').showModal());
 $('flip').addEventListener('click',()=>{flipped=!flipped;prefs.flipped=flipped;save();render();});
@@ -187,11 +195,12 @@ $('redo').addEventListener('click',()=>{
  if(send({type:'redo'},now) && match.mode==='cpu' && match.future.at(-1)?.entry.side!==match.humanSide && match.future.length)send({type:'redo'},now);
  refreshTrail();render();
 });
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){send({type:'tick'},Date.now());render();}});
+document.addEventListener('visibilitychange',()=>{if(match&&!document.hidden){send({type:'tick'},Date.now());render();}});
 function syncTimer(){
  if(match.minutes&&!match.result&&!timer)timer=setInterval(()=>{send({type:'tick'},Date.now());if(match.result)render();else updateClock();},250);
  if((!match.minutes||match.result)&&timer){clearInterval(timer);timer=null;}
 }
-send({type:'tick'},Date.now());
+if(match)send({type:'tick'},Date.now());
 render();
+if(!match)newDialog.showModal();
 if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});

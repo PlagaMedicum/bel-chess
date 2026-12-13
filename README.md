@@ -22,6 +22,8 @@ See [Artwork](docs/artwork.md) for the reasoning and historical references behin
 
 The workflow runs the tests before uploading only `app/`, without a build. The same directory works on any HTTPS static host. Use the browser's install or add-to-home-screen command where available. Once the offline cache has installed, the app works without a connection; an online reload makes the page controlled on its first visit.
 
+On first launch, **New Game** opens so you can choose two players or the computer. If a game is already saved, it resumes instead.
+
 The app has no analytics, accounts, cookies, external scripts or fonts. Preferences and the current game are stored in this browser under `bel-chess:prefs:v1` and `bel-chess:game:v1`; clearing site data removes them. Timed games continue counting elapsed time across reloads. Undo and redo restore recorded clock values; against the computer they normally take back or replay both players’ actions. A hosting provider such as GitHub Pages may log visitors' IP addresses.
 
 Original app code, prose and artwork are licensed under the [MIT License](app/LICENSE.txt); this license does not apply to existing game materials. Source: [publisher's 2020 rulebook](https://api.pchess.by/Files/PDF/%D0%9F%D1%80%D0%B0%D0%B2%D1%96%D0%BB%D1%8B%202020.pdf).

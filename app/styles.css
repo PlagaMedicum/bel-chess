@@ -18,6 +18,7 @@ header, main { max-width: 62rem; margin-inline: auto; padding: 1rem; }
 header h1 { margin: 0; font: 700 clamp(1.38rem, 3.3vw, 2.25rem)/1.15 Georgia, serif; }
 #game-subtitle { margin: .25rem 0 0; font-size: .85rem; font-weight: 500; color: var(--muted); }
 main { display: grid; grid-template-columns: minmax(0, clamp(23rem, 100svh - 11.5rem, 42rem)) minmax(11rem, 1fr); gap: 1.4rem; padding-top: 0; }
+main[hidden] { display: none; }
 .toolbar, .controls { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .toolbar { margin-top: .85rem; }
 summary, button { cursor: pointer; }
