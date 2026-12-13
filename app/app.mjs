@@ -58,7 +58,7 @@ function updateTabStops(){for(let i=0;i<81;i++)squares[i].tabIndex=i===focus?0:-
 function translate(){
  document.documentElement.lang=prefs.lang;
  document.documentElement.dataset.theme=prefs.theme;
- $('language').value=prefs.lang;$('theme').value=prefs.theme;$('hints').checked=prefs.hints;
+ $('theme').value=prefs.theme;$('hints').checked=prefs.hints;
  if(renderedLang===prefs.lang)return;
  renderedLang=prefs.lang;
  document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=t(node.dataset.i18n));
@@ -168,7 +168,13 @@ $('new-form').addEventListener('submit',event=>{if(event.submitter?.value!=='sta
 $('rules').addEventListener('click',()=>$('rules-dialog').showModal());
 $('settings').addEventListener('click',()=>$('settings-dialog').showModal());
 $('flip').addEventListener('click',()=>{flipped=!flipped;prefs.flipped=flipped;save();render();});
-$('language').addEventListener('change',event=>{prefs.lang=event.target.value;save();render();});
+for(const button of document.querySelectorAll('.language-switch')){
+ button.addEventListener('click',()=>$('language-dialog').showModal());
+}
+$('language-form').addEventListener('submit',event=>{
+ const lang=event.submitter?.value;
+ if(lang){prefs.lang=lang;save();render();}
+});
 $('theme').addEventListener('change',event=>{prefs.theme=event.target.value;save();render();});
 $('hints').addEventListener('change',event=>{prefs.hints=event.target.checked;save();render();});
 $('offer').addEventListener('click',()=>{send({type:'offerDraw',side:match.position.turn},Date.now());render();});

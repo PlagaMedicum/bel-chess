@@ -14,13 +14,14 @@ html[data-theme=dark] { color-scheme: dark; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); }
-header, main { max-width: 62rem; margin-inline: auto; padding: 1rem; }
+header, main { max-width: 76rem; margin-inline: auto; padding: 1rem; }
 header h1 { margin: 0; font: 700 clamp(1.38rem, 3.3vw, 2.25rem)/1.15 Georgia, serif; }
 #game-subtitle { margin: .25rem 0 0; font-size: .85rem; font-weight: 500; color: var(--muted); }
-main { display: grid; grid-template-columns: minmax(0, clamp(23rem, 100svh - 11.5rem, 42rem)) minmax(11rem, 1fr); gap: 1.4rem; padding-top: 0; }
+main { display: grid; gap: .75rem; padding-top: 0; }
 main[hidden] { display: none; }
 .toolbar, .controls { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
 .toolbar { margin-top: .85rem; }
+.language-switch svg { display: block; width: 1.2em; height: 1.45em; fill: none; stroke: currentColor; stroke-width: 1.6; }
 summary, button { cursor: pointer; }
 summary { padding: .2rem .1rem; }
 button, select, input { font: inherit; }
@@ -67,6 +68,8 @@ aside details { margin-top: .35rem; }
 dialog { max-width: min(42rem,calc(100vw - 2rem)); max-height: 85vh; overflow: auto; border: 1px solid var(--border); border-radius: .6rem; padding: 1rem 1.25rem; background: var(--panel); color: var(--fg); }
 dialog::backdrop { background: #111b17a6; }
 dialog h2 { margin: 0 0 .65rem; font-family: Georgia, serif; }
+.dialog-heading { display: flex; justify-content: space-between; align-items: center; gap: .75rem; }
+.dialog-heading h2 { margin: 0; }
 dialog label { display: block; margin: .7rem 0; }
 dialog label[hidden] { display: none; }
 #settings-dialog { width: min(23rem, calc(100vw - 1.5rem)); }
@@ -81,8 +84,15 @@ dialog label[hidden] { display: none; }
 #rule-text h3 { margin-bottom: .2rem; }
 #rule-text p { margin-top: .2rem; }
 a { color: inherit; text-underline-offset: .15em; }
-@media (max-width: 44rem) {
+@media (min-width: 56rem) {
+  header { text-align: center; }
+  .toolbar { justify-content: center; }
+  main { grid-template-columns: minmax(0,1fr) min(56%, clamp(23rem, 100svh - 10.2rem, 44rem)) minmax(0,1fr); gap: 1.4rem; }
+  .board-area { grid-column: 2; padding-inline-end: 1.3rem; }
+  aside { grid-column: 3; }
+}
+@media (width < 56rem) {
   header, main { padding-inline: .65rem; }
-  main { grid-template-columns: 1fr; gap: .75rem; }
+  header, main { max-width: 44rem; }
   #history { max-height: 12rem; }
 }
