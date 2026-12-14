@@ -24,9 +24,9 @@ See [Artwork](docs/artwork.md) for the reasoning and historical references behin
 
 1. Create an empty GitHub repository named `bel-chess`, add its URL as `origin`, and push `main`.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. In **Actions → Deploy static site to Pages**, run the workflow on `main`. Later pushes to `main` run it automatically. Open the URL shown by the successful `github-pages` deployment.
+3. In **Actions → Deploy static site to Pages**, select **Run workflow** on `main` for each release. Pushes do not trigger it, and there is no schedule. Open the URL shown by the successful `github-pages` deployment.
 
-The workflow runs the tests before uploading only `app/`, without a build. The same directory works on any HTTPS static host. Use the browser's install or add-to-home-screen command where available. Once the offline cache has installed, the app works without a connection; an online reload makes the page controlled on its first visit.
+The workflow runs the tests before uploading only `app/`, without a build. After publishing, the same run checks that the live home page and assets match the release byte for byte. The same directory works on any HTTPS static host. Use the browser's install or add-to-home-screen command where available. Once the offline cache has installed, the app works without a connection; an online reload makes the page controlled on its first visit.
 
 On first launch, **New Game** opens so you can choose two players or the computer. If a game is already saved, it resumes instead.
 
