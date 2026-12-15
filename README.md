@@ -8,9 +8,11 @@ An unofficial, AI-assisted implementation of [Belarusian chess](https://be.wikip
 
 ## Gameplay previews
 
-| Timed game · Dark theme | Throne victory · Light theme |
+Both previews show the same engine-played game, replayed with simulated thinking time.
+
+| Middlegame · Dark theme | Checkmate · Light theme |
 | :---: | :---: |
-| <img src="docs/screenshots/game-dark.webp" width="420" alt="A timed Belarusian chess game with the throne occupied and the move history open"> | <img src="docs/screenshots/throne-win-light.webp" width="420" alt="White wins by holding the throne; the result offers to review the board or play again"> |
+| <img src="docs/screenshots/game-dark.webp" width="420" alt="A contested Belarusian chess middlegame with both clocks and the move history visible"> | <img src="docs/screenshots/checkmate-light.webp" width="420" alt="Black wins by checkmate; the result offers to review the board or start the next game"> |
 
 ## Local development
 

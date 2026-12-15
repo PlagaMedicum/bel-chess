@@ -17,7 +17,7 @@ The AI-assisted symbols draw on sixteenth- and seventeenth-century visual cultur
 
 The AI-assisted result art shows the winner on the throne or both sides equally in a draw, in either mode. Checkmate, resignation, and timeout use the laurel crown or broken crown for a win or loss against the computer. In local play, those three endings show two crowns with the winner highlighted. The dialog text identifies the exact cause.
 
-[See the throne victory dialog alongside the gameplay preview](../README.md#gameplay-previews).
+[See the checkmate dialog alongside the gameplay preview](../README.md#gameplay-previews).
 
 ## Further reading
 
