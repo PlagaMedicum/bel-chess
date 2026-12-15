@@ -10,7 +10,7 @@ const messages = {
   resign:'The losing side resigned.', timeout:'The losing side ran out of time.'
  },
  be: {
-  win:'Вы перамаглі!', loss:'Вы прайгралі', draw:'Нічыя', white:'Белыя перамаглі!', black:'Чорныя перамаглі!',
+  win:'Вы перамаглі!', loss:'Вы прайгралі', draw:'Нічыя', white:'Перамаглі белыя!', black:'Перамаглі чорныя!',
   throne:'Пасля ходу суперніка тая самая фігура ўтрымала трон.',
   mate:'Мат: ніводны ход не ратуе ад паражэння.',
   stalemate:'Пат: няма ні дазволенага ходу, ні шаху.',

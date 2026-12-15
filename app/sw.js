@@ -1,5 +1,5 @@
 const prefix = 'bel-chess:' + encodeURIComponent(self.registration.scope) + ':';
-const cacheName = prefix + 'v32';
+const cacheName = prefix + 'v33';
 const files = ['index.html','styles.css','app.mjs','i18n.mjs','outcome.mjs','rules.mjs','match.mjs','ai.mjs','ai-worker.mjs','pieces.svg','throne.svg','icon-192.png','icon-512.png','manifest.webmanifest','LICENSE.txt',
   'results/shared/draw.svg','results/shared/throne-white.svg','results/shared/throne-black.svg',
   'results/cpu/victory-white.svg','results/cpu/victory-black.svg','results/cpu/defeat-white.svg','results/cpu/defeat-black.svg',

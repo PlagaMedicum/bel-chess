@@ -112,7 +112,12 @@ function resultText(result){
  if(!result)return '';
  const names={throne:'throneWin',mate:'mate',stalemate:'stalemate',agreement:'agreement',repetition:'repetition',noCapture:'noCapture',resign:'resigned',timeout:'timeout'};
  const points=score(result).map(x=>x===0.5?'½':x).join('–');
- return `${t(names[result.reason])} · ${result.winner ? sideName(result.winner)+' '+t('wins') : t('draw')} · ${points}`;
+ let verdict=t('draw');
+ if(result.winner){
+   const side=sideName(result.winner);
+   verdict=prefs.lang==='be'?`${t('wins')[0].toUpperCase()+t('wins').slice(1)} ${side.toLowerCase()}`:`${side} ${t('wins')}`;
+ }
+ return `${t(names[result.reason])} · ${verdict} · ${points}`;
 }
 function renderHistory(){
  const entries=match.history;
