@@ -23,18 +23,17 @@ export function positionKey(p) {
   return p.board.map(piece => piece ? (piece.side === 'w' ? piece.kind : piece.kind.toLowerCase() === 'r' ? 'p' : piece.kind.toLowerCase()) : '.').join('') + ':' + p.turn + ':' + ['wK','wQ','bK','bQ'].map(k => p.castling[k] ? '1' : '0').join('');
 }
 
-function targets(board, from, attacks = false) {
-  const piece = board[from];
-  if (!piece) return [];
-  const { side, kind } = piece, x = from % 9, y = Math.floor(from / 9), out = [];
+const rayRange = kind => kind === 'A' ? 1 : kind === 'K' ? 2 : 8;
+function targets(board, from) {
+  const { side, kind } = board[from], x = from % 9, y = Math.floor(from / 9), out = [];
   if (kind === 'r') {
     const dy = side === 'w' ? 1 : -1;
     for (const dx of [-1, 1]) {
       if (!inside(x + dx, y + dy)) continue;
       const to = sq(x + dx, y + dy);
-      if (attacks || (to !== THRONE && board[to] && board[to].side !== side)) out.push(to);
+      if (to !== THRONE && board[to] && board[to].side !== side) out.push(to);
     }
-    if (!attacks && inside(x, y + dy)) {
+    if (inside(x, y + dy)) {
       const one = sq(x, y + dy);
       if (one !== THRONE && !board[one]) {
         out.push(one);
@@ -47,24 +46,44 @@ function targets(board, from, attacks = false) {
   if (kind === 'V') {
     for (const [dx,dy] of knights) if (inside(x+dx,y+dy)) {
       const to = sq(x+dx,y+dy);
-      if ((attacks || to !== THRONE) && (attacks || !board[to] || board[to].side !== side)) out.push(to);
+      if (to !== THRONE && (!board[to] || board[to].side !== side)) out.push(to);
     }
     return out;
   }
-  const dirs = kind === 'L' ? directions.slice(0,4) : kind === 'M' ? directions.slice(4) : directions;
-  const max = kind === 'A' ? 1 : kind === 'K' ? 2 : 8;
-  for (const [dx,dy] of dirs) for (let n = 1; n <= max; n++) {
-    if (!inside(x+dx*n,y+dy*n)) break;
-    const to = sq(x+dx*n,y+dy*n), occupant = board[to];
-    const blockedThrone = to === THRONE && kind !== 'A' && kind !== 'K';
-    if (attacks || (!blockedThrone && (!occupant || occupant.side !== side))) out.push(to);
-    if (occupant || blockedThrone) break;
+  const max = rayRange(kind);
+  const end = kind === 'L' ? 4 : directions.length;
+  for (let dir=kind === 'M' ? 4 : 0; dir<end; dir++) {
+    const [dx,dy] = directions[dir];
+    for (let n = 1; n <= max; n++) {
+      if (!inside(x+dx*n,y+dy*n)) break;
+      const to = sq(x+dx*n,y+dy*n), occupant = board[to];
+      const blockedThrone = to === THRONE && kind !== 'A' && kind !== 'K';
+      if (!blockedThrone && (!occupant || occupant.side !== side)) out.push(to);
+      if (occupant || blockedThrone) break;
+    }
   }
   return out;
 }
 
 function attacked(board, square, by) {
-  return board.some((piece, from) => piece?.side === by && targets(board, from, true).includes(square));
+  const x = square % 9, y = Math.floor(square / 9);
+  return board.some((piece, from) => {
+    if (piece?.side !== by) return false;
+    const { kind } = piece;
+    const dx = x - from % 9, dy = y - Math.floor(from / 9);
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (kind === 'r') return ax === 1 && dy === (by === 'w' ? 1 : -1);
+    if (kind === 'V') return ax * ay === 2;
+    const distance = Math.max(ax, ay), straight = dx === 0 || dy === 0;
+    if (!distance || distance > rayRange(kind) || (!straight && ax !== ay) ||
+        (straight ? kind === 'M' : kind === 'L')) return false;
+    const step = Math.sign(dx) + 9 * Math.sign(dy);
+    // The target may be the throne; only an intervening throne blocks the ray.
+    for (let at=from+step; at!==square; at+=step) {
+      if (board[at] || (at === THRONE && kind !== 'K')) return false;
+    }
+    return true;
+  });
 }
 
 export function status(p) {

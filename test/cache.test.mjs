@@ -7,10 +7,10 @@ import test from 'node:test';
 const worker = readFileSync(new URL('../app/sw.js', import.meta.url), 'utf8');
 const scope = 'https://example.test/bel-chess/';
 
-function events(caches, root = scope) {
+function events(caches, root = scope, skipWaiting) {
   const handlers = {};
   runInNewContext(worker, { URL, Request, caches, self: {
-    registration: { scope: root }, location: new URL(root),
+    registration: { scope: root }, location: new URL(root), skipWaiting,
     addEventListener(type, handler) { handlers[type] = handler; },
   } });
   return handlers;
@@ -52,6 +52,18 @@ test('fetch handles only exact app assets and root navigation, including SVG fra
   assert.equal(serve('https://elsewhere.test/bel-chess/index.html'), undefined);
 });
 
+test('a waiting update activates only on request from this app', async () => {
+  let activations = 0;
+  const handler = events({}, scope, async () => { activations++; }).message;
+  for (const [data, source] of [
+    ['other-message', { url: scope }],
+    ['activate-update', { url: 'https://example.test/other/' }],
+    ['activate-update', null],
+  ]) handler({ data, source, waitUntil: assert.fail });
+  assert.equal(activations, 0);
+  await lifecycle(event => handler({ ...event, data: 'activate-update', source: { url: scope } }));
+  assert.equal(activations, 1);
+});
 test('activation removes only obsolete caches owned by this scope', async () => {
   const prefix = `bel-chess:${encodeURIComponent(scope)}:`;
   const deleted = [];

@@ -30,7 +30,7 @@ The workflow runs the tests before uploading only `app/`, without a build. After
 
 On first launch, **New Game** opens so you can choose two players or the computer (Easy, Normal, or Hard), and play untimed or set a clock for each player. If a game is already saved, it resumes instead. **Settings → Show clocks** hides or shows the display without pausing timed play. After a game, **Review board** opens the final position and move history; **Play again** starts fresh with the same settings, including difficulty.
 
-The offline cache stores only the game's listed static files. It fetches those files without credentials and rejects redirects. Saved games and preferences are separate from the offline cache.
+The offline cache stores only the game's listed static files. It fetches those files without credentials and rejects redirects. When a new version is ready, **Update available — Reload** switches to it and reloads open game tabs. Updates replace only the offline files, not saved games or preferences.
 
 The app has no analytics, accounts, cookies, external scripts or fonts. Preferences and the current game are stored in this browser under `bel-chess:prefs:v1` and `bel-chess:game:v1`; clearing site data removes them. In timed games, Black’s clock starts after White’s first move. Once running, the active clock continues across reloads. Undo and redo restore recorded clock values; against the computer they normally take back or replay both players’ actions. A hosting provider such as GitHub Pages may log visitors' IP addresses.
 

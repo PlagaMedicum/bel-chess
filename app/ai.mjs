@@ -36,17 +36,23 @@ function priority(p, item) {
 
 export function chooseAction(position, occurrences, options = {}) {
   const level = Object.hasOwn(levels, options.difficulty) ? levels[options.difficulty] : levels.normal;
-  const { maxDepth = level[0], tacticalDepth = level[1], budgetMs = level[2], remainingMs = null, now = () => performance.now() } = options;
+  const { maxDepth = level[0], tacticalDepth = level[1], budgetMs = level[2], remainingMs = null, opening = false, previousOpening, random = Math.random, now = () => performance.now() } = options;
   const deadline = now() + Math.min(budgetMs, remainingMs === null ? Infinity : remainingMs/4);
   const counts = { ...occurrences }, expired = Symbol('expired');
   function checkTime() { if (now() >= deadline) throw expired; }
 
-  function ordered(p, include) {
+  function ordered(p, include, shuffle = false) {
     const moves = [];
     for (const item of successors(p, counts, include)) {
       checkTime();
       item.priority = priority(p, item);
       moves.push(item);
+    }
+    // Vary equal-priority opening candidates without changing search scores.
+    if (shuffle) for (let i=moves.length-1; i>0; i--) {
+      const j = Math.floor(random() * (i+1)), item = moves[i];
+      moves[i] = moves[j];
+      moves[j] = item;
     }
     return moves.sort((a,b) => b.priority-a.priority);
   }
@@ -86,19 +92,25 @@ export function chooseAction(position, occurrences, options = {}) {
   let best;
   try {
     checkTime();
-    const roots = ordered(position);
+    const roots = ordered(position, undefined, opening);
     if (!roots.length) return null;
+    const repeat = opening && previousOpening?.type === 'move' && roots.find(({action,result}) =>
+      !result && action.type === 'move' && action.from === previousOpening.from && action.to === previousOpening.to);
+    // Prefer a comparable alternative to the last opener (a pawn is worth 100).
+    const repeatPenalty = 8;
     // Keep a scored fallback before starting deeper searches that can time out.
     let fallback = -Infinity;
     for (const item of roots) {
-      const score = item.result ? terminal(item.result, position.turn, 0) : evaluate(item.position, position.turn);
+      const score = item.result ? terminal(item.result, position.turn, 0)
+        : evaluate(item.position, position.turn) - (item === repeat ? repeatPenalty : 0);
       if (score > fallback) { fallback = score; best = item.action; }
     }
     if (fallback === mateScore) return best;
     for (let depth=1; depth<=maxDepth; depth++) {
       let alpha = -Infinity, candidate = 0;
       for (let i=0; i<roots.length; i++) {
-        const value = reply(roots[i],position.turn,depth-1,tacticalDepth,alpha,Infinity,0);
+        const item = roots[i], penalty = item === repeat ? repeatPenalty : 0;
+        const value = reply(item,position.turn,depth-1,tacticalDepth,alpha+penalty,Infinity,0)-penalty;
         if (value > alpha) { alpha = value; candidate = i; }
       }
       best = roots[candidate].action;

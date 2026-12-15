@@ -9,6 +9,26 @@ test('exhausted search returns a legal move without changing state',()=>{
  assert.ok(legalActions(p).some(x=>JSON.stringify(x)===JSON.stringify(a)));
  assert.equal(JSON.stringify([p,counts]),before);
 });
+test('the first CPU reply varies between equally scored opening moves',()=>{
+ const start=initialPosition();
+ const {position:p}=advance(start,{type:'move',from:at('e',2),to:at('e',3)});
+ const counts={[positionKey(start)]:1,[positionKey(p)]:1};
+ const replies=new Set();
+ for(const roll of [0,.25,.5,.75,.99]){
+  const action=chooseAction(p,counts,{opening:true,random:()=>roll,maxDepth:1,now:()=>0});
+  replies.add(`${action.from}-${action.to}`);
+ }
+ assert.deepEqual(replies,new Set([`${at('b',9)}-${at('c',7)}`,`${at('g',9)}-${at('f',7)}`]));
+});
+test('a repeated game prefers the other comparable opening reply even with the same random order',()=>{
+ const start=initialPosition();
+ const {position:p}=advance(start,{type:'move',from:at('e',2),to:at('e',3)});
+ const counts={[positionKey(start)]:1,[positionKey(p)]:1};
+ const options={opening:true,random:()=>.99,maxDepth:1,now:()=>0};
+ const first=chooseAction(p,counts,options);
+ const second=chooseAction(p,counts,{...options,previousOpening:first});
+ assert.deepEqual(second,{type:'move',from:at('g',9),to:at('f',7)});
+});
 test('computer finds the forced defense to Rokaš',()=>{
  const board=Array(81).fill(null);
  for(const [side,kind,f,r] of [['w','A','e',5],['w','L','d',6],['w','K','i',1],['b','A','a',9],['b','L','e',8]]) board[at(f,r)]={side,kind};

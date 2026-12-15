@@ -222,7 +222,9 @@ function startComputer(){
      commit(event.data.action,true);
    };
    worker.onerror=()=>{if(id!==request)return;working=false;send({type:'tick'},Date.now());workerFailed=!match.result;stopWorker();render();};
-   worker.postMessage({id,position:match.position,occurrences:match.occurrences,difficulty:match.difficulty,remainingMs:timeLeft(match,match.position.turn,Date.now())});$('status').textContent=t('thinking');
+   worker.postMessage({id,position:match.position,occurrences:match.occurrences,difficulty:match.difficulty,
+     remainingMs:timeLeft(match,match.position.turn,Date.now()),opening:match.history.length<2,previousOpening:match.previousOpening});
+   $('status').textContent=t('thinking');
  } catch {working=false;workerFailed=true;stopWorker();$('status').textContent=t('workerError');$('retry').hidden=false;}
 }
 function updateSetup(){
@@ -237,7 +239,12 @@ function closeDialogs(){
 }
 function startGame(options){
  stopWorker();
+ const previous=match;
  match=newMatch(options);
+ if(match.mode==='cpu' && previous?.mode==='cpu' && match.humanSide===previous.humanSide){
+   const opener=previous.history[match.humanSide==='w'?1:0];
+   match.previousOpening=opener?.action??previous.previousOpening;
+ }
  saveGame();
  focus=0;selected=null;last=null;notice='';workerFailed=false;
  $('game-history').open=false;
@@ -319,4 +326,23 @@ function syncTimer(){
 if(match)send({type:'tick'},Date.now());
 render();
 if(!match)newDialog.showModal();
-if('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if('serviceWorker' in navigator){
+ const serviceWorker=navigator.serviceWorker;
+ let controlled=!!serviceWorker.controller;
+ serviceWorker.addEventListener('controllerchange',()=>{
+   if(controlled && serviceWorker.controller)location.reload();
+   controlled=!!serviceWorker.controller;
+ });
+ serviceWorker.register('./sw.js').then(registration=>{
+   const button=$('reload-update');
+   const showUpdate=()=>{button.hidden=!serviceWorker.controller||!registration.waiting;};
+   const watchInstall=()=>registration.installing?.addEventListener('statechange',showUpdate);
+   registration.addEventListener('updatefound',watchInstall);
+   watchInstall();
+   showUpdate();
+   button.addEventListener('click',()=>registration.waiting?.postMessage('activate-update'));
+   document.addEventListener('visibilitychange',()=>{
+     if(!document.hidden)registration.update().catch(()=>{});
+   });
+ }).catch(()=>{});
+}
