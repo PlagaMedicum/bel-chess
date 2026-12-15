@@ -29,7 +29,7 @@ summary, button { cursor: pointer; }
 summary { padding: .2rem .1rem; }
 button, select, input { font: inherit; }
 button, select, input[type=number] { border: 1px solid var(--border); border-radius: .35rem; padding: .36rem .65rem; background: var(--panel); color: var(--fg); }
-#new, #new-form button[value=start] { background: #35584b; color: #fffaf0; border-color: #35584b; }
+#new, #new-form button[value=start], #play-again { background: #35584b; color: #fffaf0; border-color: #35584b; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 .board-area { min-width: 0; }
 .board-frame { display: grid; grid-template-columns: 1.3rem minmax(0,1fr); grid-template-areas: 'ranks board' '. files'; }
@@ -70,7 +70,13 @@ aside details { margin-top: .35rem; }
 #status { margin: .4rem 0; }
 #status:empty, .controls:not(:has(:not([hidden]))) { display: none; }
 #history { max-height: 40vh; overflow: auto; padding-left: 2rem; }
-#clocks { font-variant-numeric: tabular-nums; display: flex; gap: 1rem; font-weight: 600; }
+#clocks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .45rem; margin: 0 0 .45rem 1.3rem; }
+#clocks[hidden] { display: none; }
+.clock { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .15rem .5rem; border: 1px solid var(--border); border-radius: .35rem; padding: .3rem .6rem; color: var(--muted); background: var(--panel); }
+.clock.running { border-color: var(--line); box-shadow: inset 0 -3px var(--line); color: var(--fg); font-weight: 700; }
+.clock-time { font-size: 1.3rem; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.clock.running.low .clock-time { color: var(--accent); }
+#untimed-game { margin: 0 0 .35rem 1.3rem; color: var(--muted); font-size: .82rem; }
 dialog { max-width: min(42rem,calc(100vw - 2rem)); max-height: 85vh; overflow: auto; border: 1px solid var(--border); border-radius: .6rem; padding: 1rem 1.25rem; background: var(--panel); color: var(--fg); }
 dialog::backdrop { background: #111b17a6; }
 dialog h2 { margin: 0 0 .65rem; font-family: Georgia, serif; }
@@ -78,6 +84,12 @@ dialog h2 { margin: 0 0 .65rem; font-family: Georgia, serif; }
 .dialog-heading h2 { margin: 0; }
 dialog label { display: block; margin: .7rem 0; }
 dialog label[hidden] { display: none; }
+#result-dialog { width: min(25rem, calc(100vw - 2rem)); padding: 2rem 1.5rem; text-align: center; border-top: .3rem solid var(--accent); }
+#result-dialog h2 { font-size: clamp(1.7rem, 6vw, 2.3rem); }
+#result-description { color: var(--muted); }
+#result-score { font: 700 1.3rem Georgia, serif; font-variant-numeric: tabular-nums; }
+#result-art { display: block; margin: 0 auto .5rem; }
+.result-actions { justify-content: center; }
 #settings-dialog { width: min(23rem, calc(100vw - 1.5rem)); }
 .settings { display: grid; gap: .7rem; margin-block: 1rem; }
 .settings label { display: grid; grid-template-columns: minmax(0,1fr) minmax(8rem,1fr); align-items: center; gap: .5rem; margin: 0; }
@@ -95,7 +107,7 @@ a { color: inherit; text-underline-offset: .15em; }
 @media (min-width: 56rem) {
   header { text-align: center; }
   .toolbar { justify-content: center; }
-  main { grid-template-columns: minmax(0,1fr) min(56%, clamp(23rem, 100svh - 10.2rem, 44rem)) minmax(0,1fr); gap: 1.4rem; }
+  main { grid-template-columns: minmax(0,1fr) min(56%, clamp(23rem, 100svh - 12.7rem, 44rem)) minmax(0,1fr); gap: 1.4rem; }
   .board-area { grid-column: 2; padding-inline-end: 1.3rem; }
   aside { grid-column: 3; }
 }

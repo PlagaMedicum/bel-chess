@@ -1,81 +1,109 @@
-import { legalActions, positionKey, successors, THRONE } from './rules.mjs';
+import { legalActions, positionKey, status, successors, THRONE } from './rules.mjs';
 
-const values = { r:100, V:300, M:325, L:500, G:900, K:450, A:0 };
+const values = { r:100, V:300, M:325, L:500, G:900, K:450, A:120 };
+const levels = { easy:[1,1,100], normal:[3,2,350], hard:[5,3,900] };
+const mateScore = 100000;
 
 export function evaluate(position, side) {
   let score = 0;
-  position.board.forEach((piece, square) => {
-    if (!piece) return;
+  for (let square=0; square<81; square++) {
+    const piece = position.board[square];
+    if (!piece) continue;
+    const file = square % 9, rank = Math.floor(square / 9);
+    const center = 4 - Math.max(Math.abs(file - 4), Math.abs(rank - 4));
+    const advance = piece.side === 'w' ? rank : 8-rank;
     let value = values[piece.kind];
-    if (piece.kind === 'A' || piece.kind === 'K') {
-      value += 15 * (4 - Math.max(Math.abs(square % 9 - 4), Math.abs(Math.floor(square / 9) - 4)));
-      if (square === THRONE) value += 200;
-    }
+    if (piece.kind === 'A' || piece.kind === 'K') value += 15 * center + (square === THRONE ? 200 : 0);
+    else if (piece.kind === 'r') value += 6 * advance + 3 * center;
+    else if (piece.kind === 'M' || piece.kind === 'V') value += 8 * center + (advance ? 12 : 0);
     score += piece.side === side ? value : -value;
-  });
+  }
   return score;
 }
 
-const name = action => [action.type, action.from ?? action.at ?? -1, action.to ?? -1, action.promotion ?? action.kind ?? ''].join(':');
-function category(position, item) {
-  if (item.result?.winner === position.turn) return 0;
-  if (item.action.promotion || item.action.type === 'promote' || (item.action.type === 'move' && position.board[item.action.to])) return 1;
-  return 2;
+const captured = (p, action) => action.type === 'move' ? p.board[action.to] : null;
+const promotion = action => action.promotion || (action.type === 'promote' ? action.kind : null);
+const terminal = (result, side, ply) => result.winner === null ? 0 : (result.winner === side ? mateScore-ply : -mateScore+ply);
+
+function priority(p, item) {
+  if (item.result) return terminal(item.result, p.turn, 0);
+  const { action, events } = item, victim = captured(p, action), restored = promotion(action);
+  return (victim ? 2000 + values[victim.kind] - values[p.board[action.from].kind]/10 : 0)
+    + (restored ? 1000 + values[restored] : 0)
+    + (events.includes('throne') ? 1600 : 0)
+    + (events.includes('rokash') || events.includes('check') ? 500 : 0);
 }
 
-export function chooseAction(position, occurrences, { maxDepth = 4, budgetMs = 180, now = () => performance.now() } = {}) {
-  const roots = legalActions(position).sort((a,b) => name(a).localeCompare(name(b), 'en'));
-  if (!roots.length) return null;
-  let best = roots[0];
-  const counts = { ...occurrences }, deadline = now() + budgetMs;
-  const expired = Symbol('expired');
+export function chooseAction(position, occurrences, options = {}) {
+  const level = Object.hasOwn(levels, options.difficulty) ? levels[options.difficulty] : levels.normal;
+  const { maxDepth = level[0], tacticalDepth = level[1], budgetMs = level[2], remainingMs = null, now = () => performance.now() } = options;
+  const deadline = now() + Math.min(budgetMs, remainingMs === null ? Infinity : remainingMs/4);
+  const counts = { ...occurrences }, expired = Symbol('expired');
   function checkTime() { if (now() >= deadline) throw expired; }
-  function search(p, depth, alpha, beta, ply) {
-    checkTime();
-    if (!depth) return evaluate(p, p.turn);
+
+  function ordered(p, include) {
     const moves = [];
-    for (const item of successors(p, counts)) { checkTime(); moves.push(item); }
-    moves.sort((a,b) => category(p,a)-category(p,b) || name(a.action).localeCompare(name(b.action), 'en'));
-    if (!moves.length) return 0;
-    let score = -Infinity;
-    for (const item of moves) {
+    for (const item of successors(p, counts, include)) {
       checkTime();
-      let value;
-      if (item.result) value = item.result.winner === null ? 0 : (item.result.winner === p.turn ? 100000-ply : -100000+ply);
-      else {
-        const key = positionKey(item.position), previous = counts[key] || 0;
-        counts[key] = previous + 1;
-        try { value = -search(item.position, depth-1, -beta, -alpha, ply+1); }
-        finally { if (previous) counts[key] = previous; else delete counts[key]; }
+      item.priority = priority(p, item);
+      moves.push(item);
+    }
+    return moves.sort((a,b) => b.priority-a.priority);
+  }
+
+  function reply(item, side, depth, extra, alpha, beta, ply) {
+    checkTime();
+    if (item.result) return terminal(item.result, side, ply);
+    const key = positionKey(item.position), previous = counts[key] || 0;
+    counts[key] = previous + 1;
+    try { return -search(item.position, depth, extra, -beta, -alpha, ply+1); }
+    finally { if (previous) counts[key] = previous; else delete counts[key]; }
+  }
+
+  function search(p, depth, extra, alpha, beta, ply) {
+    checkTime();
+    let best = -Infinity, include;
+    if (!depth) {
+      if (!extra) return evaluate(p, p.turn);
+      const { check, rokash, crownRequired } = status(p), holder = p.board[THRONE];
+      // Standing pat is not an option if a reply is needed to save the game.
+      if (!check && !rokash && !crownRequired && (!holder || holder.side === p.turn)) {
+        best = evaluate(p, p.turn);
+        if (best >= beta) return best;
+        alpha = Math.max(alpha, best);
+        include = action => captured(p, action) || promotion(action) || action.to === THRONE;
       }
-      if (value > score) score = value;
-      if (value > alpha) alpha = value;
+    }
+    for (const item of ordered(p, include)) {
+      const value = reply(item,p.turn,Math.max(0,depth-1),depth ? extra : extra-1,alpha,beta,ply);
+      best = Math.max(best, value);
+      alpha = Math.max(alpha, value);
       if (alpha >= beta) break;
     }
-    return score;
+    return best;
   }
-  for (let depth=1; depth<=Math.min(4,maxDepth); depth++) {
-    try {
-      checkTime();
-      const moves=[];
-      for (const item of successors(position, counts)) { checkTime(); moves.push(item); }
-      moves.sort((a,b) => category(position,a)-category(position,b) || name(a.action).localeCompare(name(b.action), 'en'));
-      let value = -Infinity, candidate = best, alpha = -Infinity;
-      for (const item of moves) {
-        checkTime();
-        let current;
-        if (item.result) current = item.result.winner === null ? 0 : (item.result.winner === position.turn ? 100000 : -100000);
-        else {
-          const key = positionKey(item.position), previous = counts[key] || 0;
-          counts[key] = previous + 1;
-          try { current = -search(item.position, depth-1, -Infinity, -alpha, 1); }
-          finally { if (previous) counts[key] = previous; else delete counts[key]; }
-        }
-        if (current > value) { value=current; candidate=item.action; }
-        if (current > alpha) alpha=current;
+
+  let best;
+  try {
+    checkTime();
+    const roots = ordered(position);
+    if (!roots.length) return null;
+    // Keep a scored fallback before starting deeper searches that can time out.
+    let fallback = -Infinity;
+    for (const item of roots) {
+      const score = item.result ? terminal(item.result, position.turn, 0) : evaluate(item.position, position.turn);
+      if (score > fallback) { fallback = score; best = item.action; }
+    }
+    if (fallback === mateScore) return best;
+    for (let depth=1; depth<=maxDepth; depth++) {
+      let alpha = -Infinity, candidate = 0;
+      for (let i=0; i<roots.length; i++) {
+        const value = reply(roots[i],position.turn,depth-1,tacticalDepth,alpha,Infinity,0);
+        if (value > alpha) { alpha = value; candidate = i; }
       }
-      best = candidate;
-    } catch (error) { if (error === expired) break; throw error; }
-  }
-  return best;
+      best = roots[candidate].action;
+      if (candidate) roots.unshift(roots.splice(candidate,1)[0]);
+    }
+  } catch (error) { if (error !== expired) throw error; }
+  return best ?? legalActions(position)[0] ?? null;
 }

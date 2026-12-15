@@ -1,11 +1,12 @@
 import { legalActions, status, isPalace, THRONE } from './rules.mjs';
-import { newMatch, dispatch, timeLeft, score } from './match.mjs';
+import { newMatch, dispatch, clockRunning, timeLeft, score } from './match.mjs';
 import { text } from './i18n.mjs';
+import { outcome } from './outcome.mjs';
 
 const $ = id => document.getElementById(id);
 const defaultLang = navigator.language.toLowerCase().startsWith('be') ? 'be' : 'en';
-let prefs = { lang: defaultLang, hints: true, theme: 'system', flipped:false };
-try { const stored=JSON.parse(localStorage.getItem('bel-chess:prefs:v1')); if (stored && ['be','en'].includes(stored.lang) && typeof stored.hints === 'boolean' && ['system','light','dark'].includes(stored.theme)) prefs={lang:stored.lang,hints:stored.hints,theme:stored.theme,flipped:stored.flipped===true}; } catch {}
+let prefs = { lang: defaultLang, hints: true, theme: 'system', flipped:false, showClock:true };
+try { const stored=JSON.parse(localStorage.getItem('bel-chess:prefs:v1')); if (stored && ['be','en'].includes(stored.lang) && typeof stored.hints === 'boolean' && ['system','light','dark'].includes(stored.theme)) prefs={lang:stored.lang,hints:stored.hints,theme:stored.theme,flipped:stored.flipped===true,showClock:stored.showClock!==false}; } catch {}
 const save = () => { try { localStorage.setItem('bel-chess:prefs:v1',JSON.stringify(prefs)); } catch {} };
 const t = key => text[prefs.lang][key];
 const sideName = side => t(side === 'w' ? 'white' : 'black');
@@ -18,9 +19,11 @@ try {
    Array.isArray(saved.position?.board) && saved.position.board.length===81 && saved.position.board.every(p=>p===null || (['w','b'].includes(p.side) && 'AKGLMVr'.includes(p.kind))) &&
    ['w','b'].includes(saved.position.turn) && saved.position.castling && Number.isInteger(saved.position.pliesWithoutCapture) &&
    Array.isArray(saved.history) && saved.history.every(h=>h && (h.type==='result' || (h.type==='action' && h.piece && h.action && Array.isArray(h.events)))) &&
-   saved.occurrences && saved.remaining && Number.isFinite(saved.remaining.w) && Number.isFinite(saved.remaining.b) && Number.isFinite(saved.turnStarted)) match=saved;
+   saved.occurrences && saved.remaining && Number.isFinite(saved.remaining.w) && Number.isFinite(saved.remaining.b) &&
+   (saved.turnStarted===null || Number.isFinite(saved.turnStarted))) match=saved;
 } catch {}
 if(match){
+ if(!match.history.length)match.turnStarted=null; // Older saves started the clock before the opening move.
  if(!Array.isArray(match.past))match.past=[];
  if(!Array.isArray(match.future))match.future=[];
 }
@@ -29,9 +32,14 @@ let flipped=prefs.flipped, selected=null, focus=0, actions=[], worker=null, requ
  last=recent?(recent.action.from===undefined?[recent.action.at]:[recent.action.from,recent.action.to]):null,
  notice=recent?.events.includes('throne')?'throneCall':'', timer=null, renderedLang=null;
 const squares=[];
+const history=$('history'), renderedHistory=[];
 const board=$('board');
 const game=board.closest('main');
 const newDialog=$('new-dialog');
+const setup=$('new-form').elements;
+const clocks=[['w',$('white-clock')],['b',$('black-clock')]];
+const resultDialog=$('result-dialog');
+let presentedResult=null;
 const frame=$('board-frame');
 for(const [axis,labels] of [['ranks','987654321'],['files','abcdefghi']]){
  const gutter=frame.querySelector(`.${axis}`);
@@ -59,14 +67,17 @@ function translate(){
  document.documentElement.lang=prefs.lang;
  document.documentElement.dataset.theme=prefs.theme;
  $('theme').value=prefs.theme;$('hints').checked=prefs.hints;
+ $('show-clock').checked=prefs.showClock;
  if(renderedLang===prefs.lang)return;
  renderedLang=prefs.lang;
+ history.replaceChildren();
+ renderedHistory.length=0;
  document.querySelectorAll('[data-i18n]').forEach(node=>node.textContent=t(node.dataset.i18n));
  const subtitle = $('game-subtitle');
  subtitle.lang = prefs.lang === 'be' ? 'en' : 'be';
  subtitle.textContent = text[subtitle.lang].title;
  document.title = `${t('title')} — ${subtitle.textContent}`;
- board.setAttribute('aria-label',`${t('palace')} · ${t('throne')}`);
+ board.setAttribute('aria-label',t('board'));
  const content=$('rule-text');content.replaceChildren();
  for(const [heading,...blocks] of t('sections')){
    const h=document.createElement('h3');h.textContent=heading;content.append(h);
@@ -103,10 +114,33 @@ function resultText(result){
  const points=score(result).map(x=>x===0.5?'½':x).join('–');
  return `${t(names[result.reason])} · ${result.winner ? sideName(result.winner)+' '+t('wins') : t('draw')} · ${points}`;
 }
+function renderHistory(){
+ const entries=match.history;
+ while(renderedHistory.length && renderedHistory.at(-1)!==entries[renderedHistory.length-1]){
+   renderedHistory.pop();
+   history.lastElementChild.remove();
+ }
+ for(let i=renderedHistory.length;i<entries.length;i++){
+   const item=entries[i], li=document.createElement('li');
+   li.textContent=notation(item);
+   history.append(li);
+   renderedHistory.push(item);
+ }
+}
 function render(){
  translate();
  game.hidden=!match;
  if(!match)return;
+ if(!match.result){presentedResult=null;if(resultDialog.open)resultDialog.close();}
+ else {
+   const presentation=outcome(match,prefs.lang);
+   $('result-title').textContent=presentation.title;
+   $('result-description').textContent=presentation.description;
+   $('result-score').textContent=score(match.result).map(x=>x===0.5?'½':x).join('–');
+   const art=$('result-art');
+   if(art.getAttribute('src')!==presentation.art)art.src=presentation.art;
+   if(presentedResult!==match.result){presentedResult=match.result;resultDialog.showModal();}
+ }
  actions=match.result?[]:legalActions(match.position);
  const state=status(match.position), threatened=state.check?match.position.board.findIndex(p=>p?.side===match.position.turn&&p.kind==='A'):state.rokash?THRONE:-1;
  $('turn').textContent=match.result?resultText(match.result):`${t('turn')}: ${sideName(match.position.turn)}`;
@@ -124,20 +158,36 @@ function render(){
    b.style.gridColumn=col+1;b.style.gridRow=row+1;b.className=`square ${(i%9+Math.floor(i/9))%2?'light':'dark'}${p?' '+(p.side==='w'?'white':'black'):''}${palace?' palace':''}${i===THRONE?' throne':''}${i===selected?' selected':''}${moveMark}${i===threatened?' danger':''}`;
    b.replaceChildren();if(p)b.append(icon(p.kind));
    if(prefs.hints && targets.some(a=>a.to===i)){const mark=document.createElement('span');mark.className='hint'+(p?' capture':'');b.append(mark);}
-   const label=[coord(i),p?`${sideName(p.side)} ${t('piece')[p.kind]}`:t('empty'),palace?t('palace'):'',i===THRONE?t('throne'):'',i===selected?t('selected'):'',prefs.hints&&targets.some(a=>a.to===i)?t(p?'capture':'legal'):''].filter(Boolean).join(', ');
+   const label=[coord(i),p?text[prefs.lang].describePiece(p):t('empty'),palace?t('palace'):'',i===THRONE?t('throne'):'',i===selected?t('selected'):'',prefs.hints&&targets.some(a=>a.to===i)?t(p?'capture':'legal'):''].filter(Boolean).join(', ');
    b.setAttribute('aria-label',label);b.setAttribute('aria-selected',i===selected?'true':'false');
  }
  updateTabStops();
- const history=$('history');history.replaceChildren(); for(const item of match.history){const li=document.createElement('li');li.textContent=notation(item);history.append(li);}
+ renderHistory();
  const special=$('special');special.replaceChildren();
  if(!match.result && canPlay()){
    for(const action of actions.filter(a=>a.type==='crown'||a.type==='promote')){const b=document.createElement('button');b.textContent=action.type==='crown'?`${t('coronation')} ${coord(action.at)}`:`${t('promote')} ${coord(action.at)} → ${t('piece')[action.kind]}`;b.addEventListener('click',()=>commit(action));special.append(b);}
  }
- updateClock();
+ renderClocks();
  if(match.result)stopWorker();else startComputer();
  syncTimer();
 }
-function updateClock(){for(const side of ['w','b']){const el=$(side==='w'?'white-clock':'black-clock'),ms=timeLeft(match,side,Date.now());el.textContent=ms===null?'':`${sideName(side)} ${Math.floor(Math.ceil(ms/1000)/60)}:${String(Math.ceil(ms/1000)%60).padStart(2,'0')}`;}}
+function renderClocks(){
+ $('clocks').hidden=!prefs.showClock||!match.minutes;
+ $('untimed-game').hidden=!prefs.showClock||!!match.minutes;
+ if($('clocks').hidden)return;
+ const running=clockRunning(match);
+ for(const [side,clock] of clocks)clock.classList.toggle('running',running&&side===match.position.turn);
+ updateClock();
+}
+function updateClock(now=Date.now()){
+ if(!prefs.showClock||!match.minutes)return;
+ for(const [side,clock] of clocks){
+   const seconds=Math.ceil(timeLeft(match,side,now)/1000);
+   const time=clock.lastElementChild, label=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')}`;
+   if(time.textContent!==label)time.textContent=label;
+   clock.classList.toggle('low',seconds<=10);
+ }
+}
 function canPlay(){return !match.result && (match.mode==='local'||match.position.turn===match.humanSide) && !working;}
 function activate(i){
  focus=i;updateTabStops();if(!canPlay())return;
@@ -154,10 +204,11 @@ function chooseMove(possible){
  for(const action of possible){const button=document.createElement('button');button.type='button';button.textContent=action.promotion?t('piece')[action.promotion]:action.type==='castle'?(action.to>action.from?'O-O':'O-O-O'):t('none');button.addEventListener('click',()=>{dialog.close();commit(action);});container.append(button);}
  dialog.showModal();
 }
-function commit(action){
+function commit(action, fromComputer=false){
  const side=match.position.turn;
  const accepted=send({type:'action',side,action},Date.now());
  if(accepted){const entry=match.history.at(-1);last=action.from===undefined?[action.at]:[action.from,action.to];selected=null;notice=entry.events.includes('throne')?'throneCall':'';workerFailed=false;}
+ else if(fromComputer && !match.result){workerFailed=true;stopWorker();}
  render();
 }
 function startComputer(){
@@ -165,18 +216,63 @@ function startComputer(){
  try {
    if(!worker)worker=new Worker(new URL('./ai-worker.mjs',import.meta.url),{type:'module'});
    const id=++request;working=true;
-   worker.onmessage=event=>{if(event.data.id!==request)return;working=false;send({type:'tick'},Date.now());if(match.result){render();return;}const action=event.data.action;
-     if(!action||!legalActions(match.position).some(a=>JSON.stringify(a)===JSON.stringify(action))){workerFailed=true;render();return;}
-     commit(action);
+   worker.onmessage=event=>{
+     if(event.data.id!==request)return;
+     working=false;
+     commit(event.data.action,true);
    };
    worker.onerror=()=>{if(id!==request)return;working=false;send({type:'tick'},Date.now());workerFailed=!match.result;stopWorker();render();};
-   worker.postMessage({id,position:match.position,occurrences:match.occurrences});$('status').textContent=t('thinking');
+   worker.postMessage({id,position:match.position,occurrences:match.occurrences,difficulty:match.difficulty,remainingMs:timeLeft(match,match.position.turn,Date.now())});$('status').textContent=t('thinking');
  } catch {working=false;workerFailed=true;stopWorker();$('status').textContent=t('workerError');$('retry').hidden=false;}
 }
-$('new').addEventListener('click',()=>newDialog.showModal());
+function updateSetup(){
+ $('side-choice').hidden=setup.mode.value!=='cpu';
+ $('difficulty-choice').hidden=$('side-choice').hidden;
+ const custom=setup.timeControl.value==='custom';
+ $('custom-clock').hidden=!custom;
+ setup.minutes.disabled=!custom;
+}
+function closeDialogs(){
+ for(const dialog of document.querySelectorAll('dialog[open]'))dialog.close();
+}
+function startGame(options){
+ stopWorker();
+ match=newMatch(options);
+ saveGame();
+ focus=0;selected=null;last=null;notice='';workerFailed=false;
+ $('game-history').open=false;
+ closeDialogs();
+ render();
+ squares[focus].focus();
+}
+$('new').addEventListener('click',()=>{
+ if(match){
+   setup.mode.value=match.mode;
+   setup.humanSide.value=match.humanSide;
+   setup.difficulty.value=match.difficulty??'normal';
+   if(!setup.difficulty.value)setup.difficulty.value='normal';
+   setup.timeControl.value=String(match.minutes);
+   if(!setup.timeControl.value){setup.timeControl.value='custom';setup.minutes.value=match.minutes;}
+ }
+ updateSetup();
+ newDialog.showModal();
+});
 newDialog.addEventListener('close',()=>{if(!match)$('new').focus();});
-$('new-form').elements.mode.addEventListener('change',event=>{$('side-choice').hidden=event.target.value!=='cpu';});
-$('new-form').addEventListener('submit',event=>{if(event.submitter?.value!=='start')return;event.preventDefault();const form=event.currentTarget,minutes=Number(form.elements.minutes.value);if(!Number.isInteger(minutes)||minutes<0||minutes>780)return;if(match?.history.some(x=>x.type==='action')&&!confirm(t('confirmReplace')))return;stopWorker();match=newMatch({mode:form.elements.mode.value,humanSide:form.elements.humanSide.value,minutes},Date.now());saveGame();selected=null;last=null;notice='';workerFailed=false;newDialog.close();render();});
+setup.mode.addEventListener('change',updateSetup);
+setup.timeControl.addEventListener('change',updateSetup);
+$('new-form').addEventListener('submit',event=>{
+ if(event.submitter?.value!=='start')return;
+ event.preventDefault();
+ const minutes=Number(setup.minutes.disabled?setup.timeControl.value:setup.minutes.value);
+ if(match&&!match.result&&match.history.some(x=>x.type==='action')&&!confirm(t('confirmReplace')))return;
+ startGame({mode:setup.mode.value,humanSide:setup.humanSide.value,minutes,difficulty:setup.difficulty.value});
+});
+$('review-game').addEventListener('click',()=>{
+ closeDialogs();
+ $('game-history').open=true;
+ squares[last?.at(-1)??focus].focus();
+});
+$('play-again').addEventListener('click',()=>startGame(match));
 $('rules').addEventListener('click',()=>$('rules-dialog').showModal());
 $('settings').addEventListener('click',()=>$('settings-dialog').showModal());
 $('flip').addEventListener('click',()=>{flipped=!flipped;prefs.flipped=flipped;save();render();});
@@ -189,6 +285,7 @@ $('language-form').addEventListener('submit',event=>{
 });
 $('theme').addEventListener('change',event=>{prefs.theme=event.target.value;save();render();});
 $('hints').addEventListener('change',event=>{prefs.hints=event.target.checked;save();render();});
+$('show-clock').addEventListener('change',event=>{prefs.showClock=event.target.checked;save();if(match)renderClocks();});
 $('offer').addEventListener('click',()=>{send({type:'offerDraw',side:match.position.turn},Date.now());render();});
 $('accept').addEventListener('click',()=>{send({type:'acceptDraw',side:match.offer==='w'?'b':'w'},Date.now());render();});
 $('decline').addEventListener('click',()=>{send({type:'declineDraw',side:match.offer==='w'?'b':'w'},Date.now());render();});
@@ -215,8 +312,9 @@ $('redo').addEventListener('click',()=>{
 });
 document.addEventListener('visibilitychange',()=>{if(match&&!document.hidden){send({type:'tick'},Date.now());render();}});
 function syncTimer(){
- if(match.minutes&&!match.result&&!timer)timer=setInterval(()=>{send({type:'tick'},Date.now());if(match.result)render();else updateClock();},250);
- if((!match.minutes||match.result)&&timer){clearInterval(timer);timer=null;}
+ const running=clockRunning(match);
+ if(running&&!timer)timer=setInterval(()=>{const now=Date.now();send({type:'tick'},now);if(match.result)render();else updateClock(now);},250);
+ if(!running&&timer){clearInterval(timer);timer=null;}
 }
 if(match)send({type:'tick'},Date.now());
 render();

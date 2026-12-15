@@ -1,5 +1,5 @@
 import { chooseAction } from './ai.mjs';
-self.onmessage = ({ data: { id, position, occurrences } }) => {
-  const action = chooseAction(position, occurrences, { maxDepth:4, budgetMs:180 });
+self.onmessage = ({ data: { id, position, occurrences, difficulty, remainingMs } }) => {
+  const action = chooseAction(position, occurrences, { difficulty, remainingMs });
   self.postMessage({ id, action });
 };

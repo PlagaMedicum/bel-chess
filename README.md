@@ -6,11 +6,11 @@
 
 An unofficial, AI-assisted implementation of [Belarusian chess](https://be.wikipedia.org/wiki/Беларускія_шахматы). Game mechanics are implemented independently; publisher artwork, text and code are not included.
 
-## Screenshots
+## Gameplay previews
 
-| Dark theme | Light theme |
+| Timed game · Dark theme | Throne victory · Light theme |
 | :---: | :---: |
-| <img src="docs/screenshots/dark.png" width="360" alt="Belarusian interface in dark mode"> | <img src="docs/screenshots/light.png" width="360" alt="Belarusian interface in light mode"> |
+| <img src="docs/screenshots/game-dark.webp" width="420" alt="A timed Belarusian chess game with the throne occupied and the move history open"> | <img src="docs/screenshots/throne-win-light.webp" width="420" alt="White wins by holding the throne; the result offers to review the board or play again"> |
 
 ## Local development
 
@@ -28,10 +28,10 @@ See [Artwork](docs/artwork.md) for the reasoning and historical references behin
 
 The workflow runs the tests before uploading only `app/`, without a build. After publishing, the same run checks that the live home page and assets match the release byte for byte. The same directory works on any HTTPS static host. Use the browser's install or add-to-home-screen command where available. Once the offline cache has installed, the app works without a connection; an online reload makes the page controlled on its first visit.
 
-On first launch, **New Game** opens so you can choose two players or the computer. If a game is already saved, it resumes instead.
+On first launch, **New Game** opens so you can choose two players or the computer (Easy, Normal, or Hard), and play untimed or set a clock for each player. If a game is already saved, it resumes instead. **Settings → Show clocks** hides or shows the display without pausing timed play. After a game, **Review board** opens the final position and move history; **Play again** starts fresh with the same settings, including difficulty.
 
 The offline cache stores only the game's listed static files. It fetches those files without credentials and rejects redirects. Saved games and preferences are separate from the offline cache.
 
-The app has no analytics, accounts, cookies, external scripts or fonts. Preferences and the current game are stored in this browser under `bel-chess:prefs:v1` and `bel-chess:game:v1`; clearing site data removes them. Timed games continue counting elapsed time across reloads. Undo and redo restore recorded clock values; against the computer they normally take back or replay both players’ actions. A hosting provider such as GitHub Pages may log visitors' IP addresses.
+The app has no analytics, accounts, cookies, external scripts or fonts. Preferences and the current game are stored in this browser under `bel-chess:prefs:v1` and `bel-chess:game:v1`; clearing site data removes them. In timed games, Black’s clock starts after White’s first move. Once running, the active clock continues across reloads. Undo and redo restore recorded clock values; against the computer they normally take back or replay both players’ actions. A hosting provider such as GitHub Pages may log visitors' IP addresses.
 
 Original app code, prose and artwork are licensed under the [MIT License](app/LICENSE.txt); this license does not apply to existing game materials. Source: [publisher's 2020 rulebook](https://api.pchess.by/Files/PDF/%D0%9F%D1%80%D0%B0%D0%B2%D1%96%D0%BB%D1%8B%202020.pdf).

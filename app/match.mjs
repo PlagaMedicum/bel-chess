@@ -1,15 +1,18 @@
-import { advance, initialPosition, positionKey, status } from './rules.mjs';
+import { advance, initialPosition, positionKey } from './rules.mjs';
 import { evaluate } from './ai.mjs';
 
 const opposite = side => side === 'w' ? 'b' : 'w';
-export function newMatch({ mode, humanSide, minutes }, now) {
+export function newMatch({ mode, humanSide, minutes, difficulty = 'normal' }) {
   const position = initialPosition();
-  return { mode, humanSide, minutes, position, occurrences: { [positionKey(position)]: 1 }, history: [], past: [], future: [], result: null, offer: null,
-    remaining: { w: minutes * 60000, b: minutes * 60000 }, turnStarted: now };
+  return { mode, humanSide, minutes, difficulty, position, occurrences: { [positionKey(position)]: 1 }, history: [], past: [], future: [], result: null, offer: null,
+    remaining: { w: minutes * 60000, b: minutes * 60000 }, turnStarted: null };
+}
+export function clockRunning(match) {
+  return match.minutes > 0 && !match.result && match.turnStarted !== null;
 }
 export function timeLeft(match, side, now) {
   if (!match.minutes) return null;
-  return Math.max(0, match.remaining[side] - (!match.result && side === match.position.turn ? Math.max(0, now - match.turnStarted) : 0));
+  return Math.max(0, match.remaining[side] - (side === match.position.turn && clockRunning(match) ? Math.max(0, now - match.turnStarted) : 0));
 }
 export function score(result) {
   if (!result || !result.winner) return [0.5, 0.5];
@@ -24,19 +27,21 @@ function finish(match, result, now) {
 export function dispatch(match, command, now) {
   if (match.result && !(command.type === 'undo' && match.history.at(-1)?.type === 'action')) return false;
   const side = match.position.turn;
-  if (!match.result && match.minutes && timeLeft(match, side, now) <= 0) {
+  const running = clockRunning(match);
+  if (running && timeLeft(match, side, now) <= 0) {
     finish(match, { reason:'timeout', winner:opposite(side) }, now);
     return false;
   }
-  if (command.type === 'tick') return !!match.minutes;
+  if (command.type === 'tick') return running;
   if (command.type === 'undo') {
     const step = match.past.pop();
     if (!step) return false;
     const key = positionKey(match.position);
     if (--match.occurrences[key] === 0) delete match.occurrences[key];
     step.after = match.position;
-    match.position = step.before; match.remaining = { ...step.remaining }; match.turnStarted = now;
+    match.position = step.before; match.remaining = { ...step.remaining };
     match.offer = step.offer; match.result = null; match.history.pop(); match.future.push(step);
+    match.turnStarted = match.history.length ? now : null;
     return true;
   }
   if (command.type === 'redo') {
@@ -59,7 +64,7 @@ export function dispatch(match, command, now) {
     const key = positionKey(match.position);
     match.occurrences[key] = (match.occurrences[key] || 0) + 1;
     match.result = result.result;
-    const entry = { type:'action', side, piece, capture, action:command.action, events:result.events, status:status(match.position), result:result.result };
+    const entry = { type:'action', side, piece, capture, action:command.action, events:result.events, result:result.result };
     match.history.push(entry); match.past.push({ before, remaining, offer, entry }); match.future.length = 0;
     return true;
   }

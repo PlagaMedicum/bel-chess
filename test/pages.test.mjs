@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { relative } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -9,13 +10,16 @@ import { promisify } from 'node:util';
 const run = promisify(execFile);
 const checker = fileURLToPath(new URL('../scripts/check-pages.mjs', import.meta.url));
 const app = new URL('../app/', import.meta.url);
-const assets = new Map(readdirSync(app, { withFileTypes: true })
-  .filter(entry => entry.isFile() && !entry.name.startsWith('.'))
-  .map(({ name }) => [name, readFileSync(new URL(name, app))]));
+const assets = new Map(readdirSync(app, { recursive: true, withFileTypes: true })
+  .filter(entry => entry.isFile())
+  .map(({ parentPath, name }) => relative(fileURLToPath(app), `${parentPath}/${name}`))
+  .filter(path => path.split('/').every(part => !part.startsWith('.')))
+  .map(path => [path, readFileSync(new URL(path, app))]));
 
 test('Pages check accepts the release and rejects empty, altered, or stale responses', async t => {
   const server = createServer((request, response) => {
-    const [, mode, name] = request.url.split('/');
+    const [, mode, ...parts] = request.url.split('/');
+    const name = decodeURIComponent(parts.join('/'));
     const bytes = assets.get(name || 'index.html');
     if (!bytes) return response.writeHead(404).end();
     if (mode === 'broken') {

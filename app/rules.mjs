@@ -75,12 +75,15 @@ export function status(p) {
 }
 
 export function legalActions(p) {
-  const currentStatus = status(p);
+  return [...generateActions(p, status(p))];
+}
+
+function* generateActions(p, currentStatus) {
   if (currentStatus.crownRequired) {
     const at = p.board.findIndex(v => v?.side === p.turn && v.kind === 'K');
-    return attacked(p.board, at, other(p.turn)) ? [] : [{ type: 'crown', at }];
+    if (!attacked(p.board, at, other(p.turn))) yield { type: 'crown', at };
+    return;
   }
-  const actions = [];
   const home = p.turn === 'w' ? 0 : 8, start = sq(4, home), prince = p.board[start];
   if (prince?.side === p.turn && prince.kind === 'A' && !attacked(p.board, start, other(p.turn))) {
     for (const [dir, right] of [[-1,'Q'],[1,'K']]) {
@@ -97,7 +100,7 @@ export function legalActions(p) {
         final[to] = prince; final[corner] = null; final[to - dir] = rook;
         if (attacked(final,to,other(p.turn))) continue;
         if (final[THRONE]?.side === p.turn && attacked(final,THRONE,other(p.turn))) continue;
-        actions.push({ type:'castle', from:start, to });
+        yield { type:'castle', from:start, to };
       }
     }
   }
@@ -105,7 +108,7 @@ export function legalActions(p) {
     const piece = p.board[from];
     if (!piece || piece.side !== p.turn) continue;
     if (piece.kind === 'r' && Math.floor(from / 9) === (p.turn === 'w' ? 8 : 0)) {
-      if (!currentStatus.check && !currentStatus.rokash) for (const kind of available(p.board, p.turn)) actions.push({ type: 'promote', at: from, kind });
+      if (!currentStatus.check && !currentStatus.rokash) for (const kind of available(p.board, p.turn)) yield { type: 'promote', at: from, kind };
       continue;
     }
     for (const to of targets(p.board, from)) {
@@ -118,13 +121,12 @@ export function legalActions(p) {
       const royal = board.findIndex(v => v?.side === p.turn && v.kind === 'A');
       const heir = board.some(v => v?.side === p.turn && v.kind === 'K');
       if (royal >= 0 && !heir && attacked(board, royal, other(p.turn))) continue;
-      actions.push({ type:'move', from, to });
+      yield { type:'move', from, to };
       if (piece.kind === 'r' && Math.floor(to / 9) === (p.turn === 'w' ? 8 : 0)) {
-        for (const promotion of available(board, p.turn)) actions.push({ type:'move', from, to, promotion });
+        for (const promotion of available(board, p.turn)) yield { type:'move', from, to, promotion };
       }
     }
   }
-  return actions;
 }
 
 export function advance(p, action, occurrences = {}) {
@@ -132,8 +134,10 @@ export function advance(p, action, occurrences = {}) {
   const match = legalActions(p).find(a => Object.keys(a).length === Object.keys(action).length && Object.keys(a).every(k => a[k] === action[k]));
   return match ? applyLegal(p, match, occurrences) : null;
 }
-export function* successors(p, occurrences = {}) {
-  for (const action of legalActions(p)) yield { action, ...applyLegal(p, action, occurrences) };
+export function* successors(p, occurrences = {}, include) {
+  for (const action of generateActions(p, status(p))) {
+    if (!include || include(action)) yield { action, ...applyLegal(p, action, occurrences) };
+  }
 }
 function applyLegal(p, action, occurrences) {
   const board = p.board.slice(), capture = action.type === 'move' ? board[action.to] : null;
@@ -167,7 +171,7 @@ function applyLegal(p, action, occurrences) {
   const held = p.board[THRONE];
   let result = held?.side === other(p.turn) && board[THRONE] === held && !attacked(board, THRONE, p.turn)
     ? { reason: 'throne', winner: held.side } : null;
-  if (!result && !legalActions(position).length) result = nextStatus.check || nextStatus.crownRequired
+  if (!result && generateActions(position, nextStatus).next().done) result = nextStatus.check || nextStatus.crownRequired
     ? { reason: 'mate', winner: p.turn } : { reason: 'stalemate', winner: null };
   if (!result && (occurrences[positionKey(position)] || 0) >= 2) result = { reason: 'repetition', winner: null };
   if (!result && position.pliesWithoutCapture >= 100) result = { reason: 'noCapture', winner: null };

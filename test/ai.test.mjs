@@ -25,6 +25,15 @@ test('computer challenges a throne rather than allowing immediate defeat for mat
  assert.equal(result.result,null);
  assert.equal(status(result.position).rokash,true);
 });
+test('shallow search does not trade a Hetman for a defended Foot Soldier',()=>{
+ const board=Array(81).fill(null);
+ for(const [side,kind,f,r] of [['w','A','a',1],['w','G','d',1],['b','A','i',9],['b','r','d',4],['b','L','d',8]]) board[at(f,r)]={side,kind};
+ const p={board,turn:'w',castling:{wK:false,wQ:false,bK:false,bQ:false},pliesWithoutCapture:0};
+ const action=chooseAction(p,{[positionKey(p)]:1},{maxDepth:1,now:()=>0});
+ const next=advance(p,action,{}).position;
+ const hetman=next.board.findIndex(piece=>piece?.side==='w'&&piece.kind==='G');
+ assert.ok(!legalActions(next).some(reply=>reply.type==='move'&&reply.to===hetman));
+});
 test('no legal moves returns null',()=>{
  const board=Array(81).fill(null);
  for(const [side,kind,f,r] of [['b','A','a',9],['w','A','c',7],['w','G','b',8]]) board[at(f,r)]={side,kind};
